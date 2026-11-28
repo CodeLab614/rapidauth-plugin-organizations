@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "starter",
+  "id": "organizations",
   "version": "1.0.0",
   "coreRange": {
     "since": "2.10.0",

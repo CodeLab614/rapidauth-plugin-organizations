@@ -1,30 +1,29 @@
-# RapidAuth starter plugin
+# RapidAuth Organizations
 
-Use this directory as the root of a RapidAuth plugin repository. It
-contributes a dashboard page and a navigation label in English and Spanish.
+The `organizations` plugin currently includes an example dashboard page and a
+navigation entry with English and Spanish labels.
 
 | File | Purpose |
 | --- | --- |
 | [`plugin.json`](plugin.json) | Plugin ID, version, compatible releases and contributions |
-| [`src/page.tsx`](src/page.tsx) | Page rendered at `/dashboard/extensions/starter` when the plugin is installed |
+| [`src/page.tsx`](src/page.tsx) | Example page rendered at `/dashboard/extensions/organizations` when the plugin is installed |
 | [`messages/en.json`](messages/en.json) and [`messages/es.json`](messages/es.json) | Localized navigation and page titles |
 | [`src/page.test.tsx`](src/page.test.tsx) | Vitest check for both page titles in a RapidAuth host |
 
-When creating a new plugin from this example, choose its ID, confirm the
-RapidAuth range you tested and update the README and both catalogs. Include
-the license chosen for your plugin before publishing. A stable tag such as
-`v1.0.0` must match the version in `plugin.json`.
+## Test the example from a local tag
 
-To test a local tag, point the official-source catalog of a disposable
-RapidAuth checkout at this Git repository. From that host, install the
-exact version and run the page test.
+Create a local `v1.0.0` tag on a commit whose `plugin.json` declares version
+`1.0.0`. In an initialized, disposable RapidAuth checkout, set the
+`organizations` entry in `scripts/plugins/official-sources.json` to the local
+repository URL, such as `file:///absolute/path/to/rapidauth-plugin-organizations`.
+From that host, preview the installation, install the exact version, and run
+the page test.
 
 ```bash
-bun run plugin:install starter@1.0.0 --dry-run
-bun run plugin:install starter@1.0.0
-bun run test plugins/starter/src/page.test.tsx
+bun run plugin:install organizations@1.0.0 --dry-run
+bun run plugin:install organizations@1.0.0
+bun run test plugins/organizations/src/page.test.tsx
 ```
 
-The host author's guide gives the catalog setup and the publication steps.
-It lives at `docs/en/21-plugin-development.md` and
-`docs/es/21-desarrollo-de-plugins.md` in RapidAuth.
+The RapidAuth plugin development guide covers host setup and publication in
+`docs/en/21-plugin-development.md` and `docs/es/21-desarrollo-de-plugins.md`.
