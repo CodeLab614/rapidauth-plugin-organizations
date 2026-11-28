@@ -12,16 +12,16 @@ navigation entry with English and Spanish labels.
 
 ## Test the example from a local tag
 
-Create a local `v1.0.0` tag on a commit whose `plugin.json` declares version
-`1.0.0`. In an initialized, disposable RapidAuth checkout, set the
+Create a local `v0.1.0` tag on a commit whose `plugin.json` declares version
+`0.1.0`. In an initialized, disposable RapidAuth checkout, set the
 `organizations` entry in `scripts/plugins/official-sources.json` to the local
 repository URL, such as `file:///absolute/path/to/rapidauth-plugin-organizations`.
 From that host, preview the installation, install the exact version, and run
 the page test.
 
 ```bash
-bun run plugin:install organizations@1.0.0 --dry-run
-bun run plugin:install organizations@1.0.0
+bun run plugin:install organizations@0.1.0 --dry-run
+bun run plugin:install organizations@0.1.0
 bun run test plugins/organizations/src/page.test.tsx
 ```
 
