@@ -6,9 +6,9 @@ import StarterPage from './page';
 vi.mock('@/lib/i18n/server', () => ({ getRequestLocale: vi.fn() }));
 
 it.each([
-  ['en', 'Starter plugin'],
-  ['es', 'Plugin de ejemplo'],
-] as const)('renders the starter title in %s', async (locale, title) => {
+  ['en', 'Organizations'],
+  ['es', 'Organizaciones'],
+] as const)('renders the organizations title in %s', async (locale, title) => {
   vi.mocked(getRequestLocale).mockResolvedValue(locale);
   const html = renderToStaticMarkup(await StarterPage());
   expect(html).toContain('<h1');
