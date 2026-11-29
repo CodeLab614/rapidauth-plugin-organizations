@@ -2,11 +2,11 @@
 
 import { auth } from '@/lib/auth';
 import { organizationMessages } from '../messages';
-import { lockWorkspaceAccount } from '../workspaces/lock-workspace';
-import { lockInvitationOrganization, lockPendingInvitation } from '../invitations/locks';
+import { lockOrganization, lockWorkspaceAccount } from '../workspaces/lock-workspace';
+import { lockPendingInvitation } from '../invitations/locks';
 import { InvitationError, runInvitationAction } from '../invitations/run-action';
 import { invitationIdSchema, normalizeInviteEmail } from '../invitations/schema';
-import { invitationTransaction } from '../invitations/transaction';
+import { organizationTransaction } from '../workspaces/organization-transaction';
 
 /** Consumes the invitation and creates membership for the verified recipient in one transaction. */
 export async function acceptOrganizationInvitationAction(input: unknown) {
@@ -16,7 +16,8 @@ export async function acceptOrganizationInvitationAction(input: unknown) {
       throw new InvitationError('unavailable');
     }
     const invitationId = parsed.data;
-    const organizationId = await invitationTransaction(
+    const organizationId = await organizationTransaction(
+      auth.options,
       async (tx) => {
         if (!(await lockWorkspaceAccount(session, tx))) {
           throw new InvitationError('inactive');
@@ -32,7 +33,7 @@ export async function acceptOrganizationInvitationAction(input: unknown) {
           where: { id: invitationId },
           select: { organizationId: true },
         });
-        if (!target || !(await lockInvitationOrganization(tx, target.organizationId))) {
+        if (!target || !(await lockOrganization(tx, target.organizationId))) {
           throw new InvitationError('unavailable');
         }
         const invitation = await lockPendingInvitation(tx, target.organizationId, invitationId);

@@ -27,13 +27,13 @@ vi.mock('@/lib/prisma', () => ({
 vi.mock('@/lib/report-error', () => ({ reportError: mocks.report }));
 vi.mock('../workspaces/lock-workspace', () => ({
   lockWorkspaceAccount: mocks.account,
+  lockOrganization: mocks.lockOrg,
   lockWorkspaceRole: mocks.role,
 }));
 vi.mock('../invitations/access', () => ({
   canManageInvitations: (role: string) => ['owner', 'admin'].includes(role),
 }));
 vi.mock('../invitations/locks', () => ({
-  lockInvitationOrganization: mocks.lockOrg,
   lockPendingInvitation: mocks.lockInvite,
 }));
 vi.mock('../invitations/send-invitation', () => ({ sendOrganizationInvitation: mocks.send }));
@@ -46,8 +46,9 @@ vi.mock('../invitations/run-action', () => ({
       headers: new Headers(),
     }),
 }));
-vi.mock('../invitations/transaction', () => ({
-  invitationTransaction: async (
+vi.mock('../workspaces/organization-transaction', () => ({
+  organizationTransaction: async (
+    _options: unknown,
     prepare: (tx: object) => Promise<unknown>,
     execute: (prepared: unknown) => Promise<unknown>,
   ) => {

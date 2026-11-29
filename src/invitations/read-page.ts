@@ -31,7 +31,12 @@ export async function readInvitationsPage(
       status: 'pending',
       organization: {
         members: {
-          some: { userId, role: { in: ['owner', 'admin'] }, user: { status: 'active' } },
+          some: {
+            userId,
+            role: { in: ['owner', 'admin'] },
+            suspendedAt: null,
+            user: { status: 'active' },
+          },
         },
       },
       ...keysetAfterWhere(position),

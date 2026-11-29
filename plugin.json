@@ -23,6 +23,18 @@
     {
       "kind": "page",
       "surface": "dashboard",
+      "path": "members/[organizationId]",
+      "source": "src/members-dashboard-page.tsx"
+    },
+    {
+      "kind": "api",
+      "path": "members/[organizationId]",
+      "methods": ["GET"],
+      "source": "src/api/members.ts"
+    },
+    {
+      "kind": "page",
+      "surface": "dashboard",
       "path": "invitations/[organizationId]",
       "source": "src/invitations-dashboard-page.tsx"
     },
@@ -81,7 +93,8 @@
       "migrations": [
         "prisma/migrations/20261128210000_organizations_init/migration.sql",
         "prisma/migrations/20261129020000_organizations_membership_cursor/migration.sql",
-        "prisma/migrations/20261129030000_organizations_invitation_locale_cursor/migration.sql"
+        "prisma/migrations/20261129030000_organizations_invitation_locale_cursor/migration.sql",
+        "prisma/migrations/20261129040000_organizations_member_management/migration.sql"
       ]
     }
   ]

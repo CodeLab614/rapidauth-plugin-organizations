@@ -44,6 +44,7 @@ it('requires the current membership and excludes invalid roles from the workspac
     where: {
       organizationId_userId: { userId: 'user', organizationId: 'org' },
       user: { status: 'active' },
+      suspendedAt: null,
     },
     select: workspaceMembershipSelect,
   });

@@ -33,7 +33,7 @@ export default async function OrganizationsPage() {
     redirect('/auth/login');
   }
   const [locale, account] = await Promise.all([getRequestLocale(), readWorkspaceAccount(session)]);
-  const { page, workspace, invitations } = organizationMessages[locale];
+  const { page, workspace, invitations, members } = organizationMessages[locale];
   const header = (
     <PageHeader>
       <PageHeaderTitle>{page.title}</PageHeaderTitle>
@@ -83,6 +83,15 @@ export default async function OrganizationsPage() {
               ) : null}
             </div>
             <div className="flex flex-wrap gap-2">
+              {active ? (
+                <Button variant="piece" asChild>
+                  <Link
+                    href={`/dashboard/extensions/organizations/members/${encodeURIComponent(active.id)}`}
+                  >
+                    {members.title}
+                  </Link>
+                </Button>
+              ) : null}
               {active && canManageInvitations(active.role) ? (
                 <Button variant="piece" asChild>
                   <Link

@@ -11,9 +11,11 @@ const mocks = vi.hoisted(() => ({
   accept: vi.fn(),
 }));
 vi.mock('@/lib/auth', () => ({ auth: { api: { acceptInvitation: mocks.accept } } }));
-vi.mock('../workspaces/lock-workspace', () => ({ lockWorkspaceAccount: mocks.account }));
+vi.mock('../workspaces/lock-workspace', () => ({
+  lockWorkspaceAccount: mocks.account,
+  lockOrganization: mocks.organization,
+}));
 vi.mock('../invitations/locks', () => ({
-  lockInvitationOrganization: mocks.organization,
   lockPendingInvitation: mocks.invite,
 }));
 vi.mock('../invitations/run-action', () => ({
@@ -25,8 +27,9 @@ vi.mock('../invitations/run-action', () => ({
       headers: new Headers(),
     }),
 }));
-vi.mock('../invitations/transaction', () => ({
-  invitationTransaction: async (
+vi.mock('../workspaces/organization-transaction', () => ({
+  organizationTransaction: async (
+    _options: unknown,
     prepare: (tx: object) => Promise<unknown>,
     execute: (prepared: unknown) => Promise<unknown>,
   ) =>

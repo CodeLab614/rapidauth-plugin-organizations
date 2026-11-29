@@ -5,13 +5,17 @@ import { resolveLocale } from '@/lib/i18n/locale';
 import { prisma } from '@/lib/prisma';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { reportError } from '@/lib/report-error';
-import { lockWorkspaceAccount, lockWorkspaceRole } from '../workspaces/lock-workspace';
+import {
+  lockOrganization,
+  lockWorkspaceAccount,
+  lockWorkspaceRole,
+} from '../workspaces/lock-workspace';
 import { canManageInvitations } from '../invitations/access';
-import { lockInvitationOrganization, lockPendingInvitation } from '../invitations/locks';
+import { lockPendingInvitation } from '../invitations/locks';
 import { InvitationError, runInvitationAction } from '../invitations/run-action';
 import { invitationCommand } from '../invitations/schema';
 import { sendOrganizationInvitation } from '../invitations/send-invitation';
-import { invitationTransaction } from '../invitations/transaction';
+import { organizationTransaction } from '../workspaces/organization-transaction';
 import { organizationMessages } from '../messages';
 
 /** Manages organization invitations, and delivers new links only after commit. */
@@ -31,18 +35,19 @@ export async function manageOrganizationInvitationAction(input: unknown) {
         throw new InvitationError('rateLimited');
       }
     }
-    const mail = await invitationTransaction(
+    const mail = await organizationTransaction(
+      auth.options,
       async (tx) => {
         if (!(await lockWorkspaceAccount(session, tx))) {
           throw new InvitationError('inactive');
         }
+        const organization = await lockOrganization(tx, organizationId);
+        if (!organization) {
+          throw new InvitationError('unavailable');
+        }
         const role = await lockWorkspaceRole(session.user.id, organizationId, tx);
         if (!canManageInvitations(role)) {
           throw new InvitationError('forbidden');
-        }
-        const organization = await lockInvitationOrganization(tx, organizationId);
-        if (!organization) {
-          throw new InvitationError('unavailable');
         }
         if (command.kind === 'create') {
           const duplicate = await tx.organizationInvitation.findFirst({
