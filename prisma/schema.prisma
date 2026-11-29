@@ -36,11 +36,12 @@ model OrganizationInvitation {
   expiresAt      DateTime
   createdAt      DateTime @default(now())
   inviterId      String
+  locale         String?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   inviter      User         @relation(fields: [inviterId], references: [id], onDelete: Cascade)
 
-  @@index([organizationId])
+  @@index([organizationId, status, createdAt, id])
   @@index([email])
   @@index([inviterId])
   @@map("organization_invitation")

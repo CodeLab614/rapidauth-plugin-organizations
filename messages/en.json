@@ -54,5 +54,65 @@
       "changeFailed": "The workspace could not be switched. Try again.",
       "renameFailed": "The organization name could not be updated. Try again."
     }
+  },
+  "invitations": {
+    "title": "Invitations",
+    "description": "Invite people to this organization and manage pending links.",
+    "create": "Invite someone",
+    "emailLabel": "Email address",
+    "localeLabel": "Email language for new accounts",
+    "send": "Send invitation",
+    "sending": "Sending…",
+    "pending": "Pending invitations",
+    "empty": "There are no pending invitations.",
+    "expires": "Expires {date}",
+    "expired": "Expired",
+    "resend": "Resend invitation",
+    "cancel": "Cancel invitation",
+    "cancelTitle": "Cancel this invitation?",
+    "cancelDescription": "The recipient will lose access to this invitation link.",
+    "cancelButton": "Cancel invitation",
+    "keepButton": "Keep invitation",
+    "sent": "Invitation sent.",
+    "canceled": "Invitation canceled.",
+    "deliveryFailed": "The invitation was saved, but the email could not be delivered. Resend it from the list.",
+    "accepted": "You joined the organization.",
+    "publicTitle": "Organization invitation",
+    "guest": "Sign in with the email address that received the invitation. If you need an account, register, verify that address, and return to this link.",
+    "signIn": "Sign in",
+    "register": "Create an account",
+    "accept": "Accept invitation",
+    "accepting": "Joining…",
+    "publicDescription": "Use the account that received the invitation to join the organization.",
+    "dashboard": "Open Organizations",
+    "languages": {
+      "en": "English",
+      "es": "Español"
+    },
+    "validation": {
+      "email": "Enter a valid email address."
+    },
+    "errors": {
+      "session": "Sign in to continue with the invitation.",
+      "inactive": "Your account must be active to use organization invitations.",
+      "forbidden": "You don’t have permission to manage invitations for this organization.",
+      "invalid": "Check the invitation details and try again.",
+      "unavailable": "This invitation is unavailable, expired, or already used.",
+      "wrongEmail": "Sign in with the email address that received this invitation.",
+      "unverified": "Verify your email address before accepting this invitation.",
+      "alreadyMember": "This account already belongs to the organization.",
+      "alreadyInvited": "An invitation already exists for this email. You can resend it from the list.",
+      "limit": "The organization has reached its invitation or member limit.",
+      "unexpected": "The invitation could not be processed. Try again.",
+      "rateLimited": "Too many invitations. Wait a minute and try again."
+    },
+    "email": {
+      "subject": "You’re invited to join {organization}",
+      "instructions": "Sign in with this email address. If you need an account, create one, verify this address, and reopen the invitation.",
+      "open": "Open invitation",
+      "expiration": "This invitation expires in 7 days.",
+      "fallback": "Open the invitation in your browser."
+    },
+    "actions": "Actions for {email}"
   }
 }

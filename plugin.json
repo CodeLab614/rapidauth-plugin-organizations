@@ -8,7 +8,10 @@
   },
   "dependencies": {
     "better-auth": "1.7.15",
-    "@better-auth/core": "1.7.15"
+    "@better-auth/core": "1.7.15",
+    "resend": "6.37.0",
+    "nodemailer": "10.3.1",
+    "react-email": "6.11.6"
   },
   "contributions": [
     {
@@ -16,6 +19,24 @@
       "surface": "dashboard",
       "path": "",
       "source": "src/page.tsx"
+    },
+    {
+      "kind": "page",
+      "surface": "dashboard",
+      "path": "invitations/[organizationId]",
+      "source": "src/invitations-dashboard-page.tsx"
+    },
+    {
+      "kind": "page",
+      "surface": "public",
+      "path": "invitation",
+      "source": "src/invitation-public-page.tsx"
+    },
+    {
+      "kind": "api",
+      "path": "invitations/[organizationId]",
+      "methods": ["GET"],
+      "source": "src/api/invitations.ts"
     },
     {
       "kind": "api",
@@ -59,7 +80,8 @@
       ],
       "migrations": [
         "prisma/migrations/20261128210000_organizations_init/migration.sql",
-        "prisma/migrations/20261129020000_organizations_membership_cursor/migration.sql"
+        "prisma/migrations/20261129020000_organizations_membership_cursor/migration.sql",
+        "prisma/migrations/20261129030000_organizations_invitation_locale_cursor/migration.sql"
       ]
     }
   ]
