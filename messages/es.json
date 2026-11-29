@@ -54,5 +54,65 @@
       "changeFailed": "No se pudo cambiar de espacio. Inténtalo de nuevo.",
       "renameFailed": "No se pudo cambiar el nombre de la organización. Inténtalo de nuevo."
     }
+  },
+  "invitations": {
+    "title": "Invitaciones",
+    "description": "Invita personas a esta organización y gestiona los enlaces pendientes.",
+    "create": "Invitar a alguien",
+    "emailLabel": "Correo electrónico",
+    "localeLabel": "Idioma del correo para cuentas nuevas",
+    "send": "Enviar invitación",
+    "sending": "Enviando…",
+    "pending": "Invitaciones pendientes",
+    "empty": "No hay invitaciones pendientes.",
+    "expires": "Vence el {date}",
+    "expired": "Vencida",
+    "resend": "Reenviar invitación",
+    "cancel": "Cancelar invitación",
+    "cancelTitle": "¿Cancelar esta invitación?",
+    "cancelDescription": "La persona invitada perderá acceso a este enlace.",
+    "cancelButton": "Cancelar invitación",
+    "keepButton": "Conservar invitación",
+    "sent": "Invitación enviada.",
+    "canceled": "Invitación cancelada.",
+    "deliveryFailed": "La invitación se guardó y el correo no pudo entregarse. Reenvíala desde la lista.",
+    "accepted": "Te uniste a la organización.",
+    "publicTitle": "Invitación a una organización",
+    "guest": "Inicia sesión con el correo que recibió la invitación. Si necesitas una cuenta, regístrate, verifica ese correo y vuelve a este enlace.",
+    "signIn": "Iniciar sesión",
+    "register": "Crear una cuenta",
+    "accept": "Aceptar invitación",
+    "accepting": "Uniéndote…",
+    "publicDescription": "Usa la cuenta que recibió la invitación para unirte a la organización.",
+    "dashboard": "Abrir Organizaciones",
+    "languages": {
+      "en": "English",
+      "es": "Español"
+    },
+    "validation": {
+      "email": "Escribe un correo electrónico válido."
+    },
+    "errors": {
+      "session": "Inicia sesión para continuar con la invitación.",
+      "inactive": "Tu cuenta debe estar activa para usar invitaciones de organización.",
+      "forbidden": "No tienes permiso para gestionar las invitaciones de esta organización.",
+      "invalid": "Revisa los datos de la invitación e inténtalo de nuevo.",
+      "unavailable": "Esta invitación no está disponible, venció o ya se usó.",
+      "wrongEmail": "Inicia sesión con el correo que recibió esta invitación.",
+      "unverified": "Verifica tu correo antes de aceptar esta invitación.",
+      "alreadyMember": "Esta cuenta ya pertenece a la organización.",
+      "alreadyInvited": "Ya existe una invitación para este correo. Puedes reenviarla desde la lista.",
+      "limit": "La organización alcanzó su límite de invitaciones o miembros.",
+      "unexpected": "No se pudo procesar la invitación. Inténtalo de nuevo.",
+      "rateLimited": "Demasiadas invitaciones. Espera un minuto e inténtalo de nuevo."
+    },
+    "email": {
+      "subject": "Te invitamos a unirte a {organization}",
+      "instructions": "Inicia sesión con este correo. Si necesitas una cuenta, créala, verifica este correo y vuelve a abrir la invitación.",
+      "open": "Abrir invitación",
+      "expiration": "Esta invitación vence en 7 días.",
+      "fallback": "Abre la invitación en tu navegador."
+    },
+    "actions": "Acciones para {email}"
   }
 }

@@ -60,6 +60,31 @@ directory is paginated and its cache belongs to the signed-in account.
 Current workspace details are read from the server for the selected
 organization and its current membership.
 
+## Invite people to an organization
+
+Owners and administrators open **Organizations**, select their workspace,
+then open **Invitations**. Enter the recipient's email address. For an
+address without an account, choose the language of the email. An existing
+account receives the message in its saved language. Each accepted invitation
+grants the member role.
+
+Use the row menu to resend or cancel a pending invitation. A resend replaces
+the old link and starts a new seven-day period. A delivery error leaves the
+invitation in the list so you can resend it.
+
+Recipients sign in with the email address that received the link. A new
+recipient uses RapidAuth's registration and verification screens, then
+returns to the original link to accept. Acceptance consumes the invitation,
+adds the membership and selects the organization for the current session in
+one transaction. An account needs to be active and have the matching email
+verified.
+
+The plugin uses the host sender and public origin. RapidAuth selects Resend
+when `RESEND_API_KEY` is configured and uses the configured local SMTP
+address otherwise. The organization invitation email is separate from
+RapidAuth's account setup invitation. For local tests, use a disposable
+database and a local inbox.
+
 ## Test a development revision
 
 Use a disposable RapidAuth checkout at a compatible version and a disposable
@@ -94,6 +119,14 @@ the test account's active membership in the disposable database and reload.
 The page returns to the personal workspace and the organization disappears
 from the selector.
 
+For invitations, test with an organization owner, a verified recipient,
+and a mailbox for a recipient without an account. Send one invitation to each.
+Confirm the existing recipient can accept after signing in, and the new
+recipient can register, verify their email and reopen the link. Resend and
+cancel pending invitations to confirm the previous URLs are rejected.
+In the local database, verify the accepted invitation has one matching
+membership for the recipient.
+
 ## Source files
 
 | File                                                                                                          | Purpose                                                                                          |
@@ -108,6 +141,10 @@ from the selector.
 | [Membership endpoint](src/api/memberships.ts)                                                                 | Returns cursor pages for the authenticated account with private, uncached HTTP responses.        |
 | [Workspace reads](src/workspaces/read-workspace.ts)                                                           | Resolve the current session and verify the requested membership.                                 |
 | [Membership cursor migration](prisma/migrations/20261129020000_organizations_membership_cursor/migration.sql) | Indexes the membership directory by account, date and ID.                                        |
+| [Invitation management](src/actions/manage-invitation.ts)                                                     | Checks the manager role, issues or invalidates the link, and sends committed invitations.        |
+| [Invitation acceptance](src/actions/accept-invitation.ts)                                                     | Verifies the signed-in recipient and atomically consumes the link and creates the membership.    |
+| [Invitation delivery](src/invitations/send-invitation.ts)                                                     | Renders the recipient-language email and uses configured Resend or local SMTP delivery.          |
+| [Invitation migration](prisma/migrations/20261129030000_organizations_invitation_locale_cursor/migration.sql) | Stores the delivery language and indexes the pending directory.                                  |
 | [Prisma fragment](prisma/schema.prisma)                                                                       | Declares the tables and relations.                                                               |
 | [Initial migration](prisma/migrations/20261128210000_organizations_init/migration.sql)                        | Applies the schema additions to PostgreSQL.                                                      |
 | [English messages](messages/en.json) and [Spanish messages](messages/es.json)                                 | Provide dashboard and form copy.                                                                 |

@@ -1,5 +1,6 @@
 import { HydrationBoundary } from '@tanstack/react-query';
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import {
   PageHeader,
   PageHeaderDescription,
@@ -7,6 +8,7 @@ import {
 } from '@/components/dashboard/page-header';
 import { Panel } from '@/components/panel';
 import { PanelHeading } from '@/components/panel-heading';
+import { Button } from '@/components/ui/button';
 import { getSession } from '@/lib/auth';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { prefetchListState } from '@/lib/lists/prefetch-list-state';
@@ -14,6 +16,7 @@ import { CreateOrganizationForm } from './components/create-organization-form';
 import { RenameOrganizationForm } from './components/rename-organization-form';
 import { WorkspaceSwitcher } from './components/workspace-switcher';
 import { organizationMessages } from './messages';
+import { canManageInvitations } from './invitations/access';
 import {
   membershipsListing,
   membershipsQuery,
@@ -30,7 +33,7 @@ export default async function OrganizationsPage() {
     redirect('/auth/login');
   }
   const [locale, account] = await Promise.all([getRequestLocale(), readWorkspaceAccount(session)]);
-  const { page, workspace } = organizationMessages[locale];
+  const { page, workspace, invitations } = organizationMessages[locale];
   const header = (
     <PageHeader>
       <PageHeaderTitle>{page.title}</PageHeaderTitle>
@@ -79,12 +82,23 @@ export default async function OrganizationsPage() {
                 <p className="text-sm text-muted-foreground">{workspace.roles[active.role]}</p>
               ) : null}
             </div>
-            <WorkspaceSwitcher
-              locale={locale}
-              userId={userId}
-              activeId={active?.id ?? null}
-              resetSelection={Boolean(account.activeOrganizationId && !active)}
-            />
+            <div className="flex flex-wrap gap-2">
+              {active && canManageInvitations(active.role) ? (
+                <Button variant="piece" asChild>
+                  <Link
+                    href={`/dashboard/extensions/organizations/invitations/${encodeURIComponent(active.id)}`}
+                  >
+                    {invitations.title}
+                  </Link>
+                </Button>
+              ) : null}
+              <WorkspaceSwitcher
+                locale={locale}
+                userId={userId}
+                activeId={active?.id ?? null}
+                resetSelection={Boolean(account.activeOrganizationId && !active)}
+              />
+            </div>
           </Panel>
           {active && canRenameOrganization(active.role) ? (
             <RenameOrganizationForm
