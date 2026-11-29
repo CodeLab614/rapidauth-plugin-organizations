@@ -16,19 +16,21 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { useActionMutation } from '@/hooks/use-action-mutation';
 import type { Locale } from '@/lib/i18n/locale';
 import {
   createOrganizationAction,
   type CreateOrganizationResult,
 } from '../actions/create-organization';
 import { organizationMessages } from '../messages';
+import { membershipsQueryKey } from '../workspaces/memberships-query';
 import { createOrganizationSchema, type CreateOrganizationFields } from '../organization-schema';
 
 // Empty fields make the new organization details explicit.
 const emptyFields: CreateOrganizationFields = { name: '', slug: '' };
 
 /** Collects the organization name and identifier, then shows the server-confirmed result. */
-export function CreateOrganizationForm({ locale }: { locale: Locale }) {
+export function CreateOrganizationForm({ locale, userId }: { locale: Locale; userId: string }) {
   const messages = organizationMessages[locale];
   const [result, setResult] = useState<CreateOrganizationResult | null>(null);
   const form = useForm<CreateOrganizationFields>({
@@ -36,19 +38,24 @@ export function CreateOrganizationForm({ locale }: { locale: Locale }) {
     resolver: zodResolver(createOrganizationSchema(messages.validation)),
   });
   const { isSubmitting } = form.formState;
+  const create = useActionMutation(createOrganizationAction, {
+    invalidates: () => [membershipsQueryKey(userId)],
+  });
 
   const submit = async (fields: CreateOrganizationFields) => {
     setResult(null);
     try {
-      const outcome = await createOrganizationAction(fields);
-      setResult(outcome);
-      if (outcome.response === 'success') {
+      const data = await create.mutateAsync(fields);
+      if (data) {
+        setResult({ response: 'success', message: messages.form.success, data });
         form.reset(emptyFields);
       }
-    } catch {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : null;
+      const localized = Object.values(messages.errors).some((entry) => entry === message);
       setResult({
         response: 'error',
-        message: messages.errors.unexpected,
+        message: message && localized ? message : messages.errors.unexpected,
         data: null,
       });
     }
@@ -59,6 +66,7 @@ export function CreateOrganizationForm({ locale }: { locale: Locale }) {
       <PanelHeading title={messages.form.submit} />
       <Form {...form}>
         <form
+          aria-label={messages.form.submit}
           onSubmit={form.handleSubmit(submit, () => setResult(null))}
           noValidate
           className="flex flex-col gap-4"

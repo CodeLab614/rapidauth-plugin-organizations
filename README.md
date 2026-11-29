@@ -2,8 +2,9 @@
 
 A free, MIT-licensed plugin that lets a signed-in user with an active account
 and verified email create an organization from the RapidAuth dashboard. The
-creator becomes its first owner. The dashboard page and its feedback support
-English and Spanish.
+creator becomes its first owner. Members can switch workspaces, and owners or
+administrators can rename their organization. The dashboard page and its
+feedback support English and Spanish.
 
 ## Install
 
@@ -39,6 +40,26 @@ The organization and its first membership are written in one transaction.
 The membership grants `owner` for the new organization. The session keeps
 its current active organization.
 
+## Switch workspaces and rename an organization
+
+Open **Organizations** in the dashboard and select **Switch workspace**.
+Choose **Personal workspace** or one of your organizations. The choice stays
+with your current session when you reload. If you lose access to a selected
+organization, the page shows your personal workspace and clears the expired selection.
+
+The active organization displays your role there. Owners and administrators
+can edit its name. Members can switch to the organization and view its
+workspace. The account's RapidAuth role is independent of these permissions.
+
+Better Auth persists the selection through a server action. The server checks
+the authenticated account and the membership in the requested organization
+before switching or renaming. The write holds the session and membership so a
+concurrent permission change cannot pass an earlier check. A rename sends the exact organization ID and
+the new name to Better Auth. The identifier stays the same. The membership
+directory is paginated and its cache belongs to the signed-in account.
+Current workspace details are read from the server for the selected
+organization and its current membership.
+
 ## Test a development revision
 
 Use a disposable RapidAuth checkout at a compatible version and a disposable
@@ -65,19 +86,31 @@ a successful creation has one matching row in `organization_member` with
 the creator's user ID and the `owner` role. A rejected creation leaves the
 database without a new organization.
 
+For the workspace checks, use a test account with the owner role in one
+organization and the member role in another. Switch between both and your
+personal workspace, then reload. Switch to the owned organization and rename
+it. The member workspace shows its own name and role. To verify removal, delete
+the test account's active membership in the disposable database and reload.
+The page returns to the personal workspace and the organization disappears
+from the selector.
+
 ## Source files
 
-| File                                                                                   | Purpose                                                                                          |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [Manifest](plugin.json)                                                                | Declares the version range, dependencies and installation contributions.                         |
-| [Dashboard page](src/page.tsx)                                                         | Loads the request locale and renders the creation form.                                          |
-| [Creation form](src/components/create-organization-form.tsx)                           | Collects the name and slug and displays feedback.                                                |
-| [Input schema](src/organization-schema.ts)                                             | Shares validation between the form and server action.                                            |
-| [Server action](src/actions/create-organization.ts)                                    | Checks the session and account eligibility, validates inputs and runs creation in a transaction. |
-| [Better Auth factory](src/auth.ts)                                                     | Registers the models and configures the owner role.                                              |
-| [Prisma fragment](prisma/schema.prisma)                                                | Declares the tables and relations.                                                               |
-| [Initial migration](prisma/migrations/20261128210000_organizations_init/migration.sql) | Applies the schema additions to PostgreSQL.                                                      |
-| [English messages](messages/en.json) and [Spanish messages](messages/es.json)          | Provide dashboard and form copy.                                                                 |
+| File                                                                                                          | Purpose                                                                                          |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [Manifest](plugin.json)                                                                                       | Declares the version range, dependencies and installation contributions.                         |
+| [Dashboard page](src/page.tsx)                                                                                | Loads the request locale and renders the creation form.                                          |
+| [Creation form](src/components/create-organization-form.tsx)                                                  | Collects the name and slug and displays feedback.                                                |
+| [Input schema](src/organization-schema.ts)                                                                    | Shares validation between the form and server action.                                            |
+| [Server action](src/actions/create-organization.ts)                                                           | Checks the session and account eligibility, validates inputs and runs creation in a transaction. |
+| [Better Auth factory](src/auth.ts)                                                                            | Registers the models and configures the owner role.                                              |
+| [Workspace actions](src/actions/workspace.ts)                                                                 | Persist the selected workspace and rename an organization after checking its role.               |
+| [Membership endpoint](src/api/memberships.ts)                                                                 | Returns cursor pages for the authenticated account with private, uncached HTTP responses.        |
+| [Workspace reads](src/workspaces/read-workspace.ts)                                                           | Resolve the current session and verify the requested membership.                                 |
+| [Membership cursor migration](prisma/migrations/20261129020000_organizations_membership_cursor/migration.sql) | Indexes the membership directory by account, date and ID.                                        |
+| [Prisma fragment](prisma/schema.prisma)                                                                       | Declares the tables and relations.                                                               |
+| [Initial migration](prisma/migrations/20261128210000_organizations_init/migration.sql)                        | Applies the schema additions to PostgreSQL.                                                      |
+| [English messages](messages/en.json) and [Spanish messages](messages/es.json)                                 | Provide dashboard and form copy.                                                                 |
 
 Read the architecture decision for the permission and data model.
 [English](docs/adr/en/0001-organization-isolation-and-permissions.md) ·
