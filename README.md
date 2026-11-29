@@ -9,6 +9,7 @@ dashboard supports English and Spanish.
 ## Install
 
 Version `0.1.0` supports RapidAuth `2.11.x` with Better Auth `1.7.15`.
+The release validation uses RapidAuth `2.11.0` and PostgreSQL.
 The official install commands apply when the `v0.1.0` tag is published. To
 test a development revision, use the local installation instructions below.
 
@@ -121,6 +122,37 @@ the actor ID when the operation identifies one. The history begins when the
 migration is applied and retains entries after a membership or account is
 removed. The database supports reviewing the events for a specific
 organization in creation order.
+
+## Add organization-scoped resources
+
+Use an organization ID on each resource and check the current membership
+when reading or changing it. The guides cover the data model, server
+authorization, cursor pagination and the cases to test.
+
+[English guide](docs/en/organization-resources.md) ·
+[Guía en español](docs/es/recursos-por-organizacion.md)
+
+## Update an installed plugin
+
+From the RapidAuth checkout, preview the newer release and then apply it.
+Review conflicts when the project and the release both changed an
+installed file. The installer compares the installed commit, current local
+files and the target version. It checks the origin against the installed
+lock before resolving the update.
+
+```bash
+bun run plugin:update organizations@0.1.0 --dry-run
+bun run plugin:update organizations@0.1.0
+bun install
+bun run db:deploy
+```
+
+The commands use `0.1.0` as the target for the local validation of this
+release. Use the published target version for later updates. Verify a
+public installation in a clean host after publishing its tag.
+
+[Release validation](docs/en/validation-v0.1.0.md) ·
+[Validación de la versión](docs/es/validacion-v0.1.0.md)
 
 ## Test a development revision
 
