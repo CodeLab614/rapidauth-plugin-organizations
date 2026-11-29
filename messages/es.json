@@ -1,8 +1,10 @@
 {
-  "navigation": { "title": "Organizaciones" },
+  "navigation": {
+    "title": "Organizaciones"
+  },
   "page": {
     "title": "Organizaciones",
-    "description": "Crea un espacio para las personas con las que trabajas."
+    "description": "Cambia entre tu espacio personal y tus organizaciones."
   },
   "form": {
     "name": "Nombre de la organización",
@@ -23,5 +25,34 @@
     "invalid": "Revisa el nombre y el identificador de la organización.",
     "slugTaken": "Este identificador ya está en uso. Elige otro.",
     "unexpected": "No se pudo crear la organización. Inténtalo de nuevo."
+  },
+  "workspace": {
+    "title": "Espacio actual",
+    "select": "Cambiar de espacio",
+    "help": "Elige tu espacio personal o una de tus organizaciones.",
+    "personal": "Espacio personal",
+    "current": "Actual",
+    "organizations": "Tus organizaciones",
+    "empty": "Aún no perteneces a ninguna organización.",
+    "rename": "Cambiar nombre de la organización",
+    "name": "Nombre de la organización",
+    "save": "Guardar nombre",
+    "saving": "Guardando…",
+    "selected": "Cambiaste de espacio.",
+    "renamed": "Nombre de la organización actualizado.",
+    "roles": {
+      "owner": "Propietario",
+      "admin": "Administrador",
+      "member": "Miembro"
+    },
+    "errors": {
+      "session": "Inicia sesión para gestionar tus espacios.",
+      "inactive": "Tu cuenta debe estar activa para gestionar tus espacios.",
+      "unavailable": "Ya no tienes acceso a esta organización.",
+      "forbidden": "Tu rol no permite cambiar el nombre de esta organización.",
+      "invalid": "Revisa los datos del espacio e inténtalo de nuevo.",
+      "changeFailed": "No se pudo cambiar de espacio. Inténtalo de nuevo.",
+      "renameFailed": "No se pudo cambiar el nombre de la organización. Inténtalo de nuevo."
+    }
   }
 }

@@ -1,8 +1,10 @@
 {
-  "navigation": { "title": "Organizations" },
+  "navigation": {
+    "title": "Organizations"
+  },
   "page": {
     "title": "Organizations",
-    "description": "Create a workspace for the people you work with."
+    "description": "Switch between your personal workspace and your organizations."
   },
   "form": {
     "name": "Organization name",
@@ -23,5 +25,34 @@
     "invalid": "Check the organization name and identifier.",
     "slugTaken": "This identifier is already in use. Choose a different one.",
     "unexpected": "The organization could not be created. Try again."
+  },
+  "workspace": {
+    "title": "Current workspace",
+    "select": "Switch workspace",
+    "help": "Choose your personal workspace or one of your organizations.",
+    "personal": "Personal workspace",
+    "current": "Current",
+    "organizations": "Your organizations",
+    "empty": "You don’t belong to any organizations yet.",
+    "rename": "Rename organization",
+    "name": "Organization name",
+    "save": "Save name",
+    "saving": "Saving…",
+    "selected": "Workspace switched.",
+    "renamed": "Organization name updated.",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Administrator",
+      "member": "Member"
+    },
+    "errors": {
+      "session": "Sign in to manage your workspaces.",
+      "inactive": "Your account must be active to manage workspaces.",
+      "unavailable": "This organization is no longer available to you.",
+      "forbidden": "Your role does not allow you to rename this organization.",
+      "invalid": "Check the workspace details and try again.",
+      "changeFailed": "The workspace could not be switched. Try again.",
+      "renameFailed": "The organization name could not be updated. Try again."
+    }
   }
 }

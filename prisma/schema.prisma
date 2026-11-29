@@ -23,7 +23,7 @@ model OrganizationMember {
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, userId])
-  @@index([userId])
+  @@index([userId, createdAt, id])
   @@map("organization_member")
 }
 
