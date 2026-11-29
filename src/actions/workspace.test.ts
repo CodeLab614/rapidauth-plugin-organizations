@@ -37,6 +37,7 @@ vi.mock('@/lib/prisma', () => ({
 }));
 vi.mock('@/lib/report-error', () => ({ reportError: mocks.reportError }));
 vi.mock('../workspaces/lock-workspace', () => ({
+  lockOrganization: async () => ({ name: 'Organization' }),
   lockWorkspaceAccount: mocks.account,
   lockWorkspaceRole: mocks.membership,
 }));

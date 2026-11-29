@@ -1,8 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { invitationTransaction } from './transaction';
+import { organizationTransaction } from './organization-transaction';
 
 const mocks = vi.hoisted(() => ({ adapter: vi.fn(), transaction: vi.fn() }));
-vi.mock('@/lib/auth', () => ({ auth: { options: {} } }));
 vi.mock('@/lib/prisma', () => ({ prisma: { $transaction: mocks.transaction } }));
 vi.mock('better-auth/adapters/prisma', () => ({ prismaAdapter: mocks.adapter }));
 vi.mock('@better-auth/core/context', () => ({
@@ -24,7 +23,8 @@ it('prepares the write and binds Better Auth to the real transaction client', as
     phases.push('commit');
     return result;
   });
-  const payload = await invitationTransaction(
+  const payload = await organizationTransaction(
+    {},
     async (client) => {
       expect(client).toBe(tx);
       phases.push('authorize');

@@ -22,6 +22,7 @@ it('scopes the directory to the authenticated account and returns a stable curso
       where: {
         userId: 'user',
         user: { status: 'active' },
+        suspendedAt: null,
         role: { in: ['owner', 'admin', 'member'] },
       },
       take: 3,

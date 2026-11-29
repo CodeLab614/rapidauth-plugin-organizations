@@ -33,8 +33,22 @@ export async function lockWorkspaceRole(
     SELECT role
     FROM "organization_member"
     WHERE "userId" = ${userId} AND "organizationId" = ${organizationId}
+      AND "suspendedAt" IS NULL
     FOR SHARE
   `;
   const role = workspaceRoleSchema.safeParse(membership?.role);
   return role.success ? role.data : null;
+}
+
+// The locked organization fields used by workspace and member operations.
+interface LockedOrganization {
+  name: string;
+}
+
+/** Orders workspace, invitation and membership writes through the same organization lock. */
+export async function lockOrganization(tx: Prisma.TransactionClient, organizationId: string) {
+  const [organization] = await tx.$queryRaw<LockedOrganization[]>`
+    SELECT name FROM "organization" WHERE id = ${organizationId} FOR NO KEY UPDATE
+  `;
+  return organization ?? null;
 }

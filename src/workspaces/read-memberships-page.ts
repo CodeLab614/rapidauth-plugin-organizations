@@ -29,6 +29,7 @@ export async function readMembershipsPage(
     where: {
       userId,
       user: { status: 'active' },
+      suspendedAt: null,
       role: { in: workspaceRoleSchema.options },
       ...keysetAfterWhere(position),
     },

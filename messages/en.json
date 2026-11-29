@@ -114,5 +114,50 @@
       "fallback": "Open the invitation in your browser."
     },
     "actions": "Actions for {email}"
+  },
+  "members": {
+    "title": "Members",
+    "empty": "This organization has no members.",
+    "actions": "Actions for {name}",
+    "suspended": "Suspended",
+    "promote": "Make administrator",
+    "demote": "Make member",
+    "suspend": "Suspend access",
+    "restore": "Restore access",
+    "remove": "Remove member",
+    "transfer": "Transfer ownership",
+    "leave": "Leave organization",
+    "leaving": "Leaving…",
+    "lastOwner": "Transfer ownership before leaving this organization.",
+    "completed": "Membership updated.",
+    "cancel": "Cancel",
+    "confirms": {
+      "suspend": {
+        "title": "Suspend this member’s access?",
+        "description": "{name} will lose access to this organization. Their membership and role will be saved."
+      },
+      "remove": {
+        "title": "Remove this member?",
+        "description": "{name} will lose their membership and access to this organization."
+      },
+      "transfer": {
+        "title": "Transfer ownership?",
+        "description": "{name} will become an owner. You will remain in the organization as an administrator."
+      },
+      "leave": {
+        "title": "Leave this organization?",
+        "description": "You will lose your membership and access to this organization."
+      }
+    },
+    "errors": {
+      "unexpected": "The membership change could not be completed. Try again.",
+      "session": "Sign in to manage your memberships.",
+      "inactive": "Your account must be active to manage memberships.",
+      "forbidden": "Your membership does not allow this action.",
+      "invalid": "Check the membership details and try again.",
+      "unavailable": "This organization or membership is unavailable.",
+      "lastOwner": "Transfer ownership before leaving this organization.",
+      "unchanged": "This member already has that role."
+    }
   }
 }

@@ -1,10 +1,5 @@
 import type { Prisma } from '@prisma/client';
 
-// The editable organization fields needed for an invitation.
-interface LockedOrganization {
-  name: string;
-}
-
 // Pending attributes required to authorize or replace the invitation.
 interface LockedInvitation {
   id: string;
@@ -12,17 +7,6 @@ interface LockedInvitation {
   expiresAt: Date;
   locale: string | null;
   role: string | null;
-}
-
-/** Serializes issuance, cancellation and acceptance within one organization. */
-export async function lockInvitationOrganization(
-  tx: Prisma.TransactionClient,
-  organizationId: string,
-) {
-  const [organization] = await tx.$queryRaw<LockedOrganization[]>`
-    SELECT name FROM "organization" WHERE id = ${organizationId} FOR UPDATE
-  `;
-  return organization ?? null;
 }
 
 /** Reads the specific pending invitation with a write lock for its state change. */

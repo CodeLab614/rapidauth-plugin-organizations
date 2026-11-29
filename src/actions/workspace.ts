@@ -10,7 +10,11 @@ import { getRequestLocale } from '@/lib/i18n/server';
 import { prisma } from '@/lib/prisma';
 import { reportError } from '@/lib/report-error';
 import { organizationMessages } from '../messages';
-import { lockWorkspaceAccount, lockWorkspaceRole } from '../workspaces/lock-workspace';
+import {
+  lockOrganization,
+  lockWorkspaceAccount,
+  lockWorkspaceRole,
+} from '../workspaces/lock-workspace';
 import {
   canRenameOrganization,
   changeWorkspaceSchema,
@@ -76,6 +80,13 @@ async function mutateWorkspace(
       }
 
       const { organizationId } = request.data;
+      if (
+        request.kind === 'rename' &&
+        !(await lockOrganization(transaction, request.data.organizationId))
+      ) {
+        return failure(messages.workspace.errors.unavailable);
+      }
+
       const success: WorkspaceResult = {
         response: 'success',
         data: { organizationId },

@@ -3,8 +3,8 @@
 A free, MIT-licensed plugin that lets a signed-in user with an active account
 and verified email create an organization from the RapidAuth dashboard. The
 creator becomes its first owner. Members can switch workspaces, and owners or
-administrators can rename their organization. The dashboard page and its
-feedback support English and Spanish.
+administrators can rename their organization and manage its memberships. The
+dashboard supports English and Spanish.
 
 ## Install
 
@@ -85,6 +85,43 @@ address otherwise. The organization invitation email is separate from
 RapidAuth's account setup invitation. For local tests, use a disposable
 database and a local inbox.
 
+## Manage members and ownership
+
+Select an organization under **Organizations**, then open **Members**.
+
+| Operation                                      | Owner                      | Administrator | Member |
+| ---------------------------------------------- | -------------------------- | ------------- | ------ |
+| View the member directory                      | Yes                        | Yes           |        |
+| Change a role between administrator and member | Yes                        |               |        |
+| Suspend, restore or remove another membership  | Administrators and members | Members       |        |
+| Transfer ownership to another eligible member  | Yes                        |               |        |
+| Leave the organization                         | If another owner remains   | Yes           | Yes    |
+
+Every request checks the signed-in account's active membership and role in
+the requested organization. A suspension keeps the membership and role and
+blocks access to that organization, including switching to it and using its
+invitations. Restoration takes effect when the member reopens the workspace.
+Removal deletes the membership. Access to other organizations continues under
+their own memberships.
+
+The receiving account must be active and verified, with an active membership
+in the same organization. Transfer saves the new owner and gives the previous
+owner the administrator role in one transaction. Transfer ownership before
+the last owner leaves or deletes their RapidAuth account. PostgreSQL enforces
+this rule for account deletions, including deletions from the RapidAuth admin
+panel.
+
+### Membership history
+
+PostgreSQL records joins, departures, removals, suspensions, restorations,
+role changes and both role changes in a transfer in
+`organization_membership_event`. Each event includes the organization,
+target and membership IDs, the previous and new state where applicable, and
+the actor ID when the operation identifies one. The history begins when the
+migration is applied and retains entries after a membership or account is
+removed. The database supports reviewing the events for a specific
+organization in creation order.
+
 ## Test a development revision
 
 Use a disposable RapidAuth checkout at a compatible version and a disposable
@@ -115,7 +152,7 @@ For the workspace checks, use a test account with the owner role in one
 organization and the member role in another. Switch between both and your
 personal workspace, then reload. Switch to the owned organization and rename
 it. The member workspace shows its own name and role. To verify removal, delete
-the test account's active membership in the disposable database and reload.
+the test account's active non-owner membership in the disposable database and reload.
 The page returns to the personal workspace and the organization disappears
 from the selector.
 
@@ -127,27 +164,40 @@ cancel pending invitations to confirm the previous URLs are rejected.
 In the local database, verify the accepted invitation has one matching
 membership for the recipient.
 
+For member management, use an owner, administrator, member and a separate
+RapidAuth administrator without membership. Suspend and restore the member
+with the organization administrator, then verify that the member can still use
+a second organization. Check that a basic member can leave and that an
+unrelated administrator cannot view the directory. Transfer ownership and
+confirm both resulting roles and both audit entries. Before the transfer,
+verify that the only owner cannot leave or delete their RapidAuth account.
+
 ## Source files
 
-| File                                                                                                          | Purpose                                                                                          |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [Manifest](plugin.json)                                                                                       | Declares the version range, dependencies and installation contributions.                         |
-| [Dashboard page](src/page.tsx)                                                                                | Loads the request locale and renders the creation form.                                          |
-| [Creation form](src/components/create-organization-form.tsx)                                                  | Collects the name and slug and displays feedback.                                                |
-| [Input schema](src/organization-schema.ts)                                                                    | Shares validation between the form and server action.                                            |
-| [Server action](src/actions/create-organization.ts)                                                           | Checks the session and account eligibility, validates inputs and runs creation in a transaction. |
-| [Better Auth factory](src/auth.ts)                                                                            | Registers the models and configures the owner role.                                              |
-| [Workspace actions](src/actions/workspace.ts)                                                                 | Persist the selected workspace and rename an organization after checking its role.               |
-| [Membership endpoint](src/api/memberships.ts)                                                                 | Returns cursor pages for the authenticated account with private, uncached HTTP responses.        |
-| [Workspace reads](src/workspaces/read-workspace.ts)                                                           | Resolve the current session and verify the requested membership.                                 |
-| [Membership cursor migration](prisma/migrations/20261129020000_organizations_membership_cursor/migration.sql) | Indexes the membership directory by account, date and ID.                                        |
-| [Invitation management](src/actions/manage-invitation.ts)                                                     | Checks the manager role, issues or invalidates the link, and sends committed invitations.        |
-| [Invitation acceptance](src/actions/accept-invitation.ts)                                                     | Verifies the signed-in recipient and atomically consumes the link and creates the membership.    |
-| [Invitation delivery](src/invitations/send-invitation.ts)                                                     | Renders the recipient-language email and uses configured Resend or local SMTP delivery.          |
-| [Invitation migration](prisma/migrations/20261129030000_organizations_invitation_locale_cursor/migration.sql) | Stores the delivery language and indexes the pending directory.                                  |
-| [Prisma fragment](prisma/schema.prisma)                                                                       | Declares the tables and relations.                                                               |
-| [Initial migration](prisma/migrations/20261128210000_organizations_init/migration.sql)                        | Applies the schema additions to PostgreSQL.                                                      |
-| [English messages](messages/en.json) and [Spanish messages](messages/es.json)                                 | Provide dashboard and form copy.                                                                 |
+| File                                                                                                              | Purpose                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [Manifest](plugin.json)                                                                                           | Declares the version range, dependencies and installation contributions.                                  |
+| [Dashboard page](src/page.tsx)                                                                                    | Loads the request locale and renders the creation form.                                                   |
+| [Creation form](src/components/create-organization-form.tsx)                                                      | Collects the name and slug and displays feedback.                                                         |
+| [Input schema](src/organization-schema.ts)                                                                        | Shares validation between the form and server action.                                                     |
+| [Server action](src/actions/create-organization.ts)                                                               | Checks the session and account eligibility, validates inputs and runs creation in a transaction.          |
+| [Better Auth factory](src/auth.ts)                                                                                | Registers the models and configures the owner role.                                                       |
+| [Workspace actions](src/actions/workspace.ts)                                                                     | Persist the selected workspace and rename an organization after checking its role.                        |
+| [Membership endpoint](src/api/memberships.ts)                                                                     | Returns cursor pages for the authenticated account with private, uncached HTTP responses.                 |
+| [Workspace reads](src/workspaces/read-workspace.ts)                                                               | Resolve the current session and verify the requested membership.                                          |
+| [Membership cursor migration](prisma/migrations/20261129020000_organizations_membership_cursor/migration.sql)     | Indexes the membership directory by account, date and ID.                                                 |
+| [Invitation management](src/actions/manage-invitation.ts)                                                         | Checks the manager role, issues or invalidates the link, and sends committed invitations.                 |
+| [Invitation acceptance](src/actions/accept-invitation.ts)                                                         | Verifies the signed-in recipient and atomically consumes the link and creates the membership.             |
+| [Invitation delivery](src/invitations/send-invitation.ts)                                                         | Renders the recipient-language email and uses configured Resend or local SMTP delivery.                   |
+| [Invitation migration](prisma/migrations/20261129030000_organizations_invitation_locale_cursor/migration.sql)     | Stores the delivery language and indexes the pending directory.                                           |
+| [Member dashboard](src/members-dashboard-page.tsx)                                                                | Hydrates a private, cursor-paginated directory for owners and administrators and shows the leave control. |
+| [Membership management](src/actions/manage-member.ts)                                                             | Secures and applies role, status, removal, exit and transfer operations.                                  |
+| [Membership policy](src/members/policy.ts)                                                                        | Shares the organization-scoped permission matrix between the action and the row menu.                     |
+| [Account deletion hook](src/members/atomic-account-deletion.ts)                                                   | Rolls back sessions, credentials and account deletion together when the database rejects the deletion.    |
+| [Membership management migration](prisma/migrations/20261129040000_organizations_member_management/migration.sql) | Adds suspension, the directory index, last-owner protection and transactional membership history.         |
+| [Prisma fragment](prisma/schema.prisma)                                                                           | Declares the tables and relations.                                                                        |
+| [Initial migration](prisma/migrations/20261128210000_organizations_init/migration.sql)                            | Applies the schema additions to PostgreSQL.                                                               |
+| [English messages](messages/en.json) and [Spanish messages](messages/es.json)                                     | Provide dashboard and form copy.                                                                          |
 
 Read the architecture decision for the permission and data model.
 [English](docs/adr/en/0001-organization-isolation-and-permissions.md) ·

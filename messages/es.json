@@ -114,5 +114,50 @@
       "fallback": "Abre la invitación en tu navegador."
     },
     "actions": "Acciones para {email}"
+  },
+  "members": {
+    "title": "Miembros",
+    "empty": "Esta organización no tiene miembros.",
+    "actions": "Acciones para {name}",
+    "suspended": "Suspendida",
+    "promote": "Asignar rol de administrador",
+    "demote": "Asignar rol de miembro",
+    "suspend": "Suspender acceso",
+    "restore": "Restaurar acceso",
+    "remove": "Revocar membresía",
+    "transfer": "Transferir propiedad",
+    "leave": "Salir de la organización",
+    "leaving": "Saliendo…",
+    "lastOwner": "Transfiere la propiedad antes de salir de esta organización.",
+    "completed": "Membresía actualizada.",
+    "cancel": "Cancelar",
+    "confirms": {
+      "suspend": {
+        "title": "¿Suspender el acceso de esta persona?",
+        "description": "{name} perderá acceso a esta organización. Se conservarán su membresía y su rol."
+      },
+      "remove": {
+        "title": "¿Revocar esta membresía?",
+        "description": "{name} perderá la membresía y el acceso a esta organización."
+      },
+      "transfer": {
+        "title": "¿Transferir la propiedad?",
+        "description": "{name} recibirá la propiedad. Tú seguirás en la organización con el rol de administrador."
+      },
+      "leave": {
+        "title": "¿Salir de esta organización?",
+        "description": "Perderás tu membresía y el acceso a esta organización."
+      }
+    },
+    "errors": {
+      "unexpected": "No se pudo cambiar la membresía. Inténtalo de nuevo.",
+      "session": "Inicia sesión para gestionar tus membresías.",
+      "inactive": "Tu cuenta debe estar activa para gestionar membresías.",
+      "forbidden": "Tu membresía no permite esta acción.",
+      "invalid": "Revisa los datos de la membresía e inténtalo de nuevo.",
+      "unavailable": "Esta organización o membresía no está disponible.",
+      "lastOwner": "Transfiere la propiedad antes de salir de esta organización.",
+      "unchanged": "Esta persona ya tiene ese rol."
+    }
   }
 }

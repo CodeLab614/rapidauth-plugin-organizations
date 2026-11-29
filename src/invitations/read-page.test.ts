@@ -20,7 +20,12 @@ it('scopes the listing query and cursor to the authorized organization and accou
         status: 'pending',
         organization: {
           members: {
-            some: { userId: 'user', role: { in: ['owner', 'admin'] }, user: { status: 'active' } },
+            some: {
+              userId: 'user',
+              role: { in: ['owner', 'admin'] },
+              suspendedAt: null,
+              user: { status: 'active' },
+            },
           },
         },
       },

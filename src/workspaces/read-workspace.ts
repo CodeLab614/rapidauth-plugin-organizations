@@ -39,7 +39,11 @@ export async function readOrganizationMembership(
   organizationId: string,
 ): Promise<WorkspaceSummary | null> {
   const membership = await prisma.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId, userId }, user: { status: 'active' } },
+    where: {
+      organizationId_userId: { organizationId, userId },
+      user: { status: 'active' },
+      suspendedAt: null,
+    },
     select: workspaceMembershipSelect,
   });
   return membership ? toWorkspaceSummary(membership) : null;
