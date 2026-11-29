@@ -12,7 +12,10 @@
     "slugDescription": "Usa letras minúsculas, dígitos y guiones, por ejemplo estudio-arco.",
     "submit": "Crear organización",
     "submitting": "Creando organización…",
-    "success": "Organización creada. Tienes el rol de propietario."
+    "success": "Organización creada. Tienes el rol de propietario.",
+    "dialogDescription": "Crea un espacio compartido para tu equipo.",
+    "urlHelp": "Se usa en los enlaces de la organización.",
+    "cancel": "Cancelar"
   },
   "validation": {
     "name": "Escribe un nombre de entre 1 y 80 caracteres.",
@@ -53,7 +56,28 @@
       "invalid": "Revisa los datos del espacio e inténtalo de nuevo.",
       "changeFailed": "No se pudo cambiar de espacio. Inténtalo de nuevo.",
       "renameFailed": "No se pudo cambiar el nombre de la organización. Inténtalo de nuevo."
-    }
+    },
+    "personalSummary": "Tu cuenta",
+    "home": "Inicio",
+    "settings": "Ajustes",
+    "loadMore": "Cargar más",
+    "retry": "Reintentar",
+    "loading": "Cargando espacios…",
+    "switching": "Cambiando de espacio…",
+    "loadingOverview": "Cargando organización…",
+    "membership": "Tu membresía",
+    "openSettings": "Gestiona tu membresía en esta organización."
+  },
+  "overview": {
+    "activeMembers": "Miembros activos",
+    "pendingInvitations": "Invitaciones pendientes",
+    "suspendedMembers": "Membresías suspendidas",
+    "teamByRole": "Equipo por rol",
+    "activeMemberCaption": "membresías activas",
+    "recentMembers": "Incorporaciones recientes",
+    "openMembers": "Ver miembros",
+    "noRecentMembers": "Aún no hay incorporaciones activas.",
+    "openSettings": "Abrir ajustes"
   },
   "invitations": {
     "title": "Invitaciones",

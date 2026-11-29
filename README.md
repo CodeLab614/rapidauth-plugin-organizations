@@ -8,8 +8,8 @@ dashboard supports English and Spanish.
 
 ## Install
 
-Version `0.1.0` supports RapidAuth `>=2.11.0 <3.0.0` with Better Auth
-`1.7.15`. The release validation uses RapidAuth `2.11.0` and PostgreSQL.
+Version `0.1.0` supports RapidAuth `>=2.12.0 <3.0.0` with Better Auth
+`1.7.15`. The release validation uses RapidAuth `2.12.0` and PostgreSQL.
 The official install commands apply when the `v0.1.0` tag is published. To
 test a development revision, use the local installation instructions below.
 
@@ -30,12 +30,12 @@ existing RapidAuth database and authentication settings.
 ## Create an organization
 
 1. Sign in with an active, email-verified account.
-2. Open **Organizations** in the dashboard menu.
-3. Enter a name and a unique identifier (slug), such as `acme-studio`.
-   The identifier uses lowercase letters, digits and single hyphens
-   between groups.
-4. Select **Create organization**. The confirmation displays the saved
-   name and identifier.
+2. Open the workspace picker below the dashboard logo and select
+   **Create organization**.
+3. Enter a name and review the suggested identifier. You can edit it
+   using lowercase letters, digits and single hyphens between groups.
+4. Select **Create organization** in the dialog. The new workspace
+   becomes available in the picker.
 
 The organization and its first membership are written in one transaction.
 The membership grants `owner` for the new organization. The session keeps
@@ -43,14 +43,18 @@ its current active organization.
 
 ## Switch workspaces and rename an organization
 
-Open **Organizations** in the dashboard and select **Switch workspace**.
-Choose **Personal workspace** or one of your organizations. The choice stays
-with your current session when you reload. If you lose access to a selected
-organization, the page shows your personal workspace and clears the expired selection.
+Choose **Personal workspace** or an organization from the picker below the
+dashboard logo. Your selection stays with the current session when you reload.
+If you lose access to the selected organization, the dashboard returns to your
+personal workspace and clears the expired selection.
 
-The active organization displays your role there. Owners and administrators
-can edit its name. Members can switch to the organization and view its
-workspace. The account's RapidAuth role is independent of these permissions.
+The sidebar and the active workspace overview reflect your membership role.
+Owners and administrators can open **Members**, **Invitations** and **Settings**.
+Their **Home** shows active members, pending invitations, suspended
+memberships, the active team by role, and the four most recent active members.
+Basic members see **Home** and **Settings**. Owners and administrators can
+edit the name in **Settings**. The account's RapidAuth role is independent of
+these permissions.
 
 Better Auth persists the selection through a server action. The server checks
 the authenticated account and the membership in the requested organization
@@ -63,7 +67,7 @@ organization and its current membership.
 
 ## Invite people to an organization
 
-Owners and administrators open **Organizations**, select their workspace,
+Owners and administrators select their workspace from the sidebar picker,
 then open **Invitations**. Enter the recipient's email address. For an
 address without an account, choose the language of the email. An existing
 account receives the message in its saved language. Each accepted invitation
@@ -88,7 +92,7 @@ database and a local inbox.
 
 ## Manage members and ownership
 
-Select an organization under **Organizations**, then open **Members**.
+Select an organization from the workspace picker, then open **Members**.
 
 | Operation                                      | Owner                      | Administrator | Member |
 | ---------------------------------------------- | -------------------------- | ------------- | ------ |
@@ -174,16 +178,18 @@ bun run typecheck
 bun run test plugins/organizations
 ```
 
-Open `/dashboard/extensions/organizations` from a local session and try a
-valid creation, an invalid identifier and a duplicate identifier. Check that
+Sign in and open the workspace picker below the dashboard logo. Use the
+creation dialog to try a valid creation, an invalid identifier and a
+duplicate identifier. Check that
 a successful creation has one matching row in `organization_member` with
 the creator's user ID and the `owner` role. A rejected creation leaves the
 database without a new organization.
 
 For the workspace checks, use a test account with the owner role in one
 organization and the member role in another. Switch between both and your
-personal workspace, then reload. Switch to the owned organization and rename
-it. The member workspace shows its own name and role. To verify removal, delete
+personal workspace, then reload. Check the loading skeletons while switching.
+Switch to the owned organization and rename it in **Settings**. The member
+workspace shows its own name and role. To verify removal, delete
 the test account's active non-owner membership in the disposable database and reload.
 The page returns to the personal workspace and the organization disappears
 from the selector.
@@ -209,7 +215,9 @@ verify that the only owner cannot leave or delete their RapidAuth account.
 | File                                                                                                              | Purpose                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | [Manifest](plugin.json)                                                                                           | Declares the version range, dependencies and installation contributions.                                  |
-| [Dashboard page](src/page.tsx)                                                                                    | Loads the request locale and renders the creation form.                                                   |
+| [Dashboard integration](src/dashboard-workspace.tsx)                                                              | Mounts the workspace picker and supplies navigation for the active role.                                  |
+| [Dashboard page](src/page.tsx)                                                                                    | Shows the current organization and the actions available to the member.                                   |
+| [Settings page](src/settings-dashboard-page.tsx)                                                                  | Shows rename and leave controls after checking the membership.                                            |
 | [Creation form](src/components/create-organization-form.tsx)                                                      | Collects the name and slug and displays feedback.                                                         |
 | [Input schema](src/organization-schema.ts)                                                                        | Shares validation between the form and server action.                                                     |
 | [Server action](src/actions/create-organization.ts)                                                               | Checks the session and account eligibility, validates inputs and runs creation in a transaction.          |

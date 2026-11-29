@@ -12,7 +12,10 @@
     "slugDescription": "Use lowercase letters, digits, and hyphens, for example arco-studio.",
     "submit": "Create organization",
     "submitting": "Creating organization…",
-    "success": "Organization created. You are its owner."
+    "success": "Organization created. You are its owner.",
+    "dialogDescription": "Create a shared workspace for your team.",
+    "urlHelp": "Used in links to the organization.",
+    "cancel": "Cancel"
   },
   "validation": {
     "name": "Enter a name between 1 and 80 characters.",
@@ -53,7 +56,28 @@
       "invalid": "Check the workspace details and try again.",
       "changeFailed": "The workspace could not be switched. Try again.",
       "renameFailed": "The organization name could not be updated. Try again."
-    }
+    },
+    "personalSummary": "Your account",
+    "home": "Home",
+    "settings": "Settings",
+    "loadMore": "Load more",
+    "retry": "Try again",
+    "loading": "Loading workspaces…",
+    "switching": "Switching workspace…",
+    "loadingOverview": "Loading organization…",
+    "membership": "Your membership",
+    "openSettings": "Manage your membership in this organization."
+  },
+  "overview": {
+    "activeMembers": "Active members",
+    "pendingInvitations": "Pending invitations",
+    "suspendedMembers": "Suspended memberships",
+    "teamByRole": "Team by role",
+    "activeMemberCaption": "active memberships",
+    "recentMembers": "Recent members",
+    "openMembers": "View members",
+    "noRecentMembers": "There are no active members to show yet.",
+    "openSettings": "Open settings"
   },
   "invitations": {
     "title": "Invitations",

@@ -2,8 +2,8 @@
 
 [Español](../es/validacion-v0.1.0.md)
 
-The manifest accepts RapidAuth `2.11.0` through the remaining `2.x` releases.
-To repeat validation, use RapidAuth `2.11.0`, Better Auth `1.7.15` and a test
+The manifest accepts RapidAuth `2.12.0` through the remaining `2.x` releases.
+To repeat validation, use RapidAuth `2.12.0`, Better Auth `1.7.15` and a test
 PostgreSQL database. For projects initialized with `project:init`, the
 installer reads `template.version` from `.setup/project.json`. Use a
 compatible template revision for the checkout.
@@ -27,8 +27,9 @@ bun run typecheck
 ```
 
 Repeat the installation to check that it leaves one copy of the routes,
-registrations and migrations. Check the schema and dashboard with the
-services from your test environment.
+registrations and migrations. With the test services running, sign in and locate
+the workspace picker below the dashboard logo. Confirm the create dialog opens
+there and the overview shows a skeleton while loading.
 
 ## Update from a local source
 
@@ -69,7 +70,7 @@ origin and commit recorded in the lock.
 After publishing `v0.1.0`, repeat the clean installation with the
 official RapidAuth catalog. Confirm the origin in
 `.setup/plugins.lock.json` is the public repository and the commit
-matches the published tag. Apply migrations and open **Organizations**
-in the dashboard of that checkout.
+matches the published tag. Apply migrations and open the workspace picker
+below the dashboard logo in that checkout.
 
 [Organization resources guide](organization-resources.md)
