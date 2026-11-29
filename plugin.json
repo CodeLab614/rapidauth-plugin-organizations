@@ -3,12 +3,44 @@
   "id": "organizations",
   "version": "0.1.0",
   "coreRange": {
-    "since": "2.10.0",
-    "before": "3.0.0"
+    "since": "2.11.0",
+    "before": "2.12.0"
+  },
+  "dependencies": {
+    "better-auth": "1.7.15",
+    "@better-auth/core": "1.7.15"
   },
   "contributions": [
-    { "kind": "page", "surface": "dashboard", "path": "", "source": "src/page.tsx" },
+    {
+      "kind": "page",
+      "surface": "dashboard",
+      "path": "",
+      "source": "src/page.tsx"
+    },
     { "kind": "navigation", "path": "", "labelKey": "navigation.title" },
-    { "kind": "messages", "en": "messages/en.json", "es": "messages/es.json" }
+    { "kind": "messages", "en": "messages/en.json", "es": "messages/es.json" },
+    { "kind": "auth", "source": "src/auth.ts" },
+    {
+      "kind": "prisma",
+      "source": "prisma/schema.prisma",
+      "additions": [
+        {
+          "model": "Session",
+          "after": "updatedAt DateTime @updatedAt",
+          "field": "activeOrganizationId String?"
+        },
+        {
+          "model": "User",
+          "after": "listPreferences ListPreference[]",
+          "field": "organizationMemberships OrganizationMember[]"
+        },
+        {
+          "model": "User",
+          "after": "organizationMemberships OrganizationMember[]",
+          "field": "organizationInvitations OrganizationInvitation[]"
+        }
+      ],
+      "migrations": ["prisma/migrations/20261128210000_organizations_init/migration.sql"]
+    }
   ]
 }

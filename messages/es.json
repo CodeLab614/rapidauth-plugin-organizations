@@ -1,4 +1,27 @@
 {
   "navigation": { "title": "Organizaciones" },
-  "page": { "title": "Organizaciones" }
+  "page": {
+    "title": "Organizaciones",
+    "description": "Crea un espacio para las personas con las que trabajas."
+  },
+  "form": {
+    "name": "Nombre de la organización",
+    "slug": "Identificador de la organización",
+    "slugDescription": "Usa letras minúsculas, dígitos y guiones, por ejemplo estudio-arco.",
+    "submit": "Crear organización",
+    "submitting": "Creando organización…",
+    "success": "Organización creada. Tienes el rol de propietario."
+  },
+  "validation": {
+    "name": "Escribe un nombre de entre 1 y 80 caracteres.",
+    "slug": "Escribe un identificador en minúsculas de entre 2 y 64 caracteres. Separa las palabras con un solo guion."
+  },
+  "errors": {
+    "session": "Inicia sesión para crear una organización.",
+    "inactive": "Tu cuenta debe estar activa para crear una organización.",
+    "unverified": "Verifica tu correo antes de crear una organización.",
+    "invalid": "Revisa el nombre y el identificador de la organización.",
+    "slugTaken": "Este identificador ya está en uso. Elige otro.",
+    "unexpected": "No se pudo crear la organización. Inténtalo de nuevo."
+  }
 }

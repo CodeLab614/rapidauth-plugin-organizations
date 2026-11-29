@@ -1,4 +1,27 @@
 {
   "navigation": { "title": "Organizations" },
-  "page": { "title": "Organizations" }
+  "page": {
+    "title": "Organizations",
+    "description": "Create a workspace for the people you work with."
+  },
+  "form": {
+    "name": "Organization name",
+    "slug": "Organization identifier",
+    "slugDescription": "Use lowercase letters, digits, and hyphens, for example arco-studio.",
+    "submit": "Create organization",
+    "submitting": "Creating organization…",
+    "success": "Organization created. You are its owner."
+  },
+  "validation": {
+    "name": "Enter a name between 1 and 80 characters.",
+    "slug": "Enter a lowercase identifier between 2 and 64 characters. Use single hyphens between words."
+  },
+  "errors": {
+    "session": "Sign in to create an organization.",
+    "inactive": "Your account must be active to create an organization.",
+    "unverified": "Verify your email before creating an organization.",
+    "invalid": "Check the organization name and identifier.",
+    "slugTaken": "This identifier is already in use. Choose a different one.",
+    "unexpected": "The organization could not be created. Try again."
+  }
 }

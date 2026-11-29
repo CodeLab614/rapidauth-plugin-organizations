@@ -1,17 +1,23 @@
-import { PageHeader, PageHeaderTitle } from '@/components/dashboard/page-header';
+import {
+  PageHeader,
+  PageHeaderDescription,
+  PageHeaderTitle,
+} from '@/components/dashboard/page-header';
 import { getRequestLocale } from '@/lib/i18n/server';
-import en from '../messages/en.json';
-import es from '../messages/es.json';
+import { CreateOrganizationForm } from './components/create-organization-form';
+import { organizationMessages } from './messages';
 
-// Built-in catalogs for this example plugin.
-const messages = { en, es };
-
-/** Renders the starter's one dashboard page in the current project language. */
-export default async function StarterPage() {
+/** Renders the organization creation page in the current project language. */
+export default async function OrganizationsPage() {
   const locale = await getRequestLocale();
+  const { page } = organizationMessages[locale];
   return (
-    <PageHeader>
-      <PageHeaderTitle>{messages[locale].page.title}</PageHeaderTitle>
-    </PageHeader>
+    <>
+      <PageHeader>
+        <PageHeaderTitle>{page.title}</PageHeaderTitle>
+        <PageHeaderDescription>{page.description}</PageHeaderDescription>
+      </PageHeader>
+      <CreateOrganizationForm key={locale} locale={locale} />
+    </>
   );
 }
