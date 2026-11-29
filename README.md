@@ -8,8 +8,8 @@ dashboard supports English and Spanish.
 
 ## Install
 
-Version `0.1.0` supports RapidAuth `2.11.x` with Better Auth `1.7.15`.
-The release validation uses RapidAuth `2.11.0` and PostgreSQL.
+Version `0.1.0` supports RapidAuth `>=2.11.0 <3.0.0` with Better Auth
+`1.7.15`. The release validation uses RapidAuth `2.11.0` and PostgreSQL.
 The official install commands apply when the `v0.1.0` tag is published. To
 test a development revision, use the local installation instructions below.
 

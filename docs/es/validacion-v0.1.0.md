@@ -2,9 +2,9 @@
 
 [English](../en/validation-v0.1.0.md)
 
-El manifiesto admite RapidAuth `2.11.x`. Usa una copia que declare
-RapidAuth `2.11.0` para repetir la validación, con Better Auth `1.7.15` y
-PostgreSQL de prueba. En un proyecto inicializado con `project:init`, el
+El manifiesto admite RapidAuth desde `2.11.0` hasta el final de la serie `2.x`.
+Para repetir la validación, usa RapidAuth `2.11.0`, Better Auth `1.7.15` y
+una base PostgreSQL de prueba. En un proyecto inicializado con `project:init`, el
 instalador lee `template.version` de `.setup/project.json`. Usa una revisión
 compatible de la plantilla para esa copia.
 

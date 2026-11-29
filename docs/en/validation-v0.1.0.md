@@ -2,9 +2,9 @@
 
 [Español](../es/validacion-v0.1.0.md)
 
-The manifest accepts RapidAuth `2.11.x`. Use a checkout that declares
-RapidAuth `2.11.0`, Better Auth `1.7.15` and a test PostgreSQL database
-to repeat validation. For projects initialized with `project:init`, the
+The manifest accepts RapidAuth `2.11.0` through the remaining `2.x` releases.
+To repeat validation, use RapidAuth `2.11.0`, Better Auth `1.7.15` and a test
+PostgreSQL database. For projects initialized with `project:init`, the
 installer reads `template.version` from `.setup/project.json`. Use a
 compatible template revision for the checkout.
 
