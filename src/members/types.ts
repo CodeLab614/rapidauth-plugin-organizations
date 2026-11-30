@@ -11,6 +11,7 @@ export interface ManagedMemberRow {
   email: string;
   role: MemberRole;
   suspended: boolean;
+  joinedAt: string;
   eligibleOwner: boolean;
 }
 

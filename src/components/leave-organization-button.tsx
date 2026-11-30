@@ -3,8 +3,10 @@
 import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
+import { LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/dashboard/confirm-dialog';
+import { StatusNotice } from '@/components/status-notice';
 import { Button } from '@/components/ui/button';
 import { useActionMutation } from '@/hooks/use-action-mutation';
 import type { Locale } from '@/lib/i18n/locale';
@@ -28,7 +30,7 @@ export function LeaveOrganizationButton({
   organizationId,
   canLeave,
 }: LeaveOrganizationButtonProps) {
-  const copy = organizationMessages[locale].members;
+  const { members: copy, workspace } = organizationMessages[locale];
   const router = useRouter();
   const queryClient = useQueryClient();
   const reasonId = useId();
@@ -50,7 +52,7 @@ export function LeaveOrganizationButton({
       router.refresh();
       return;
     }
-    toast.success(copy.completed);
+    toast.success(workspace.left);
     router.replace('/dashboard/extensions/organizations');
     router.refresh();
   };
@@ -61,10 +63,11 @@ export function LeaveOrganizationButton({
     : copy.errors.unexpected;
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-start gap-2 sm:items-end">
       <Button
         type="button"
         variant="danger"
+        size="lg"
         disabled={!canLeave || mutation.isPending}
         aria-describedby={canLeave ? undefined : reasonId}
         onClick={() => {
@@ -72,6 +75,7 @@ export function LeaveOrganizationButton({
           setOpen(true);
         }}
       >
+        <LogOut strokeWidth={1.5} aria-hidden="true" />
         {mutation.isPending ? copy.leaving : copy.leave}
       </Button>
       {canLeave ? (
@@ -84,6 +88,7 @@ export function LeaveOrganizationButton({
           cancelLabel={copy.cancel}
           loadingLabel={copy.leaving}
           variant="destructive"
+          icon={LogOut}
           onConfirm={leave}
         />
       ) : (
@@ -91,11 +96,7 @@ export function LeaveOrganizationButton({
           {copy.lastOwner}
         </p>
       )}
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {safeError}
-        </p>
-      ) : null}
+      {error ? <StatusNotice tone="error" title={safeError} /> : null}
     </div>
   );
 }

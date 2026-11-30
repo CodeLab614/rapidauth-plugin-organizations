@@ -36,3 +36,26 @@ it('rejects invalid query values before reading member data', async () => {
   expect((await GET(new NextRequest(`${url}?limit=500`), context)).status).toBe(400);
   expect(mocks.list).not.toHaveBeenCalled();
 });
+
+it('validates and passes the selected filters and sort through the authenticated GET route', async () => {
+  mocks.session.mockResolvedValue({ user: { id: 'manager' } });
+  mocks.access.mockResolvedValue({ id: 'org', role: 'owner' });
+  mocks.list.mockResolvedValue({ rows: [], limit: 25, nextCursor: null });
+  const result = await GET(
+    new NextRequest(`${url}?role=owner,admin&status=active&sort=joined:desc`),
+    context,
+  );
+  expect(result.status).toBe(200);
+  expect(mocks.list).toHaveBeenCalledWith(
+    'manager',
+    'org',
+    expect.objectContaining({
+      role: ['owner', 'admin'],
+      status: ['active'],
+      sort: 'joined:desc',
+    }),
+  );
+  expect((await GET(new NextRequest(`${url}?sort=joined:desc,joined:asc`), context)).status).toBe(
+    400,
+  );
+});

@@ -2,9 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Building2, Loader2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
-import { Panel } from '@/components/panel';
-import { PanelHeading } from '@/components/panel-heading';
+import { toast } from 'sonner';
+import { StatusNotice } from '@/components/status-notice';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -14,7 +15,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { useActionMutation } from '@/hooks/use-action-mutation';
 import type { Locale } from '@/lib/i18n/locale';
 import { renameOrganizationAction } from '../actions/workspace';
@@ -47,6 +48,7 @@ export function RenameOrganizationForm({
     invalidates: () => [membershipsQueryKey(userId)],
     refresh: true,
   });
+  const { isDirty } = form.formState;
   const error = mutation.error?.message;
   const safeError =
     error && Object.values(workspace.errors).some((message) => message === error)
@@ -54,26 +56,36 @@ export function RenameOrganizationForm({
       : workspace.errors.renameFailed;
 
   return (
-    <Panel className="flex max-w-2xl flex-col gap-4">
-      <PanelHeading title={workspace.rename} />
-      <Form {...form}>
-        <form
-          aria-label={workspace.rename}
-          onSubmit={form.handleSubmit(
-            (fields) => mutation.mutate(fields, { onError: () => router.refresh() }),
-            mutation.reset,
-          )}
-          noValidate
-          className="flex flex-col gap-4"
-        >
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{workspace.name}</FormLabel>
+    <Form {...form}>
+      <form
+        aria-label={workspace.rename}
+        onSubmit={form.handleSubmit(async (fields) => {
+          try {
+            await mutation.mutateAsync(fields);
+          } catch {
+            router.refresh();
+            return;
+          }
+          form.reset(fields);
+          toast.success(workspace.renamed);
+        }, mutation.reset)}
+        noValidate
+        className="flex flex-col gap-4"
+      >
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem className="space-y-[7px] sm:w-1/2">
+              <FormLabel className="text-[13px] font-normal text-muted-foreground">
+                {workspace.name}
+              </FormLabel>
+              <InputGroup size="panel">
+                <InputGroupAddon>
+                  <Building2 strokeWidth={1.5} aria-hidden="true" />
+                </InputGroupAddon>
                 <FormControl>
-                  <Input
+                  <InputGroupInput
                     {...field}
                     required
                     maxLength={80}
@@ -81,29 +93,38 @@ export function RenameOrganizationForm({
                     autoComplete="organization"
                   />
                 </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          {error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {safeError}
-            </p>
+              </InputGroup>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {error ? <StatusNotice tone="error" title={safeError} /> : null}
+        <div className="flex min-h-10 flex-wrap items-center justify-end gap-2.5">
+          {isDirty ? (
+            <>
+              <span role="status" className="mr-auto text-[13px] text-muted-foreground">
+                {workspace.unsaved}
+              </span>
+              <Button
+                type="button"
+                variant="piece"
+                size="lg"
+                disabled={mutation.isPending}
+                onClick={() => {
+                  form.reset();
+                  mutation.reset();
+                }}
+              >
+                {workspace.discard}
+              </Button>
+            </>
           ) : null}
-          <Button
-            type="submit"
-            className="self-start"
-            disabled={mutation.isPending || !form.formState.isDirty}
-          >
+          <Button type="submit" size="lg" disabled={!isDirty || mutation.isPending}>
+            {mutation.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {mutation.isPending ? workspace.saving : workspace.save}
           </Button>
-          {mutation.isSuccess ? (
-            <p role="status" className="text-sm">
-              {workspace.renamed}
-            </p>
-          ) : null}
-        </form>
-      </Form>
-    </Panel>
+        </div>
+      </form>
+    </Form>
   );
 }

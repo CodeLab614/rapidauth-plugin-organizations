@@ -50,16 +50,21 @@ it('requires a session and an active membership for a direct settings link', asy
   expect(mocks.access).toHaveBeenCalledWith(viewer, 'org');
 });
 
-it.each(['owner', 'admin', 'member'] as const)(
-  'shows the settings allowed for a %s',
-  async (role) => {
-    mocks.access.mockResolvedValue({ id: 'org', name: 'Estudio', role });
-    mocks.canLeave.mockResolvedValue(role !== 'owner');
-    const html = renderToStaticMarkup(await OrganizationSettingsPage({ params }));
-    expect(html).toContain('Ajustes');
-    expect(html).toContain('Tu membresía');
-    expect(html.includes('data-rename')).toBe(role !== 'member');
-    expect(html.includes('disabled=""')).toBe(role === 'owner');
-    expect(mocks.canLeave).toHaveBeenCalledWith('org', role);
-  },
-);
+it.each([
+  ['owner', 'Propietario'],
+  ['admin', 'Administrador'],
+  ['member', 'Miembro'],
+] as const)('shows the settings allowed for a %s', async (role, label) => {
+  mocks.access.mockResolvedValue({ id: 'org', name: 'Estudio', slug: 'estudio', role });
+  mocks.canLeave.mockResolvedValue(role !== 'owner');
+  const html = renderToStaticMarkup(await OrganizationSettingsPage({ params }));
+  expect(html).toContain('Ajustes');
+  expect(html).toContain('Datos de la organización');
+  expect(html).toContain('Identificador de la organización');
+  expect(html).toContain('>estudio</dd>');
+  expect(html).toContain('Tu membresía');
+  expect(html).toContain(label);
+  expect(html.includes('data-rename')).toBe(role !== 'member');
+  expect(html.includes('disabled=""')).toBe(role === 'owner');
+  expect(mocks.canLeave).toHaveBeenCalledWith('org', role);
+});

@@ -52,9 +52,11 @@ The sidebar and the active workspace overview reflect your membership role.
 Owners and administrators can open **Members**, **Invitations** and **Settings**.
 Their **Home** shows active members, pending invitations, suspended
 memberships, the active team by role, and the four most recent active members.
-Basic members see **Home** and **Settings**. Owners and administrators can
-edit the name in **Settings**. The account's RapidAuth role is independent of
-these permissions.
+Basic members see **Home** and **Settings**. Settings shows the organization
+identifier and your membership role. Owners and administrators can save or
+discard changes to the name. Leaving requires confirmation, and the last
+active owner must transfer ownership before leaving. The account's RapidAuth
+role is independent of these permissions.
 
 Better Auth persists the selection through a server action. The server checks
 the authenticated account and the membership in the requested organization
@@ -68,14 +70,16 @@ organization and its current membership.
 ## Invite people to an organization
 
 Owners and administrators select their workspace from the sidebar picker,
-then open **Invitations**. Enter the recipient's email address. For an
+then open **Invitations** and select **Invite someone** to open the dialog.
+Enter the recipient's email address. For an
 address without an account, choose the language of the email. An existing
 account receives the message in its saved language. Each accepted invitation
 grants the member role.
 
-Use the row menu to resend or cancel a pending invitation. A resend replaces
-the old link and starts a new seven-day period. A delivery error leaves the
-invitation in the list so you can resend it.
+Search by email, filter by status or sort by send date using the **Sent**
+column. Open a row to see its dates and resend or cancel the invitation.
+A resend replaces the old link and starts a new seven-day period. A delivery
+error leaves the invitation in the list so you can resend it.
 
 Recipients sign in with the email address that received the link. A new
 recipient uses RapidAuth's registration and verification screens, then
@@ -93,6 +97,16 @@ database and a local inbox.
 ## Manage members and ownership
 
 Select an organization from the workspace picker, then open **Members**.
+Owners and administrators can search by name or email, filter by role and
+membership status, and sort by date with the **Joined** column header.
+The directory starts with the oldest memberships and keeps the filters and
+sort in the URL. Select one row to see its actions or select up to 25 rows
+and open **Actions** to change roles, suspend access,
+restore access or revoke memberships. An action is available when the manager
+can apply it to the entire selection. **Assign role** opens a dialog to
+choose the new role. Each batch runs in one transaction.
+Select an individual membership to transfer ownership. Use **Invite someone**
+to open invitations, or use **Settings** to leave the organization.
 
 | Operation                                      | Owner                      | Administrator | Member |
 | ---------------------------------------------- | -------------------------- | ------------- | ------ |

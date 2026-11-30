@@ -25,13 +25,15 @@
       "kind": "page",
       "surface": "dashboard",
       "path": "members/[organizationId]",
-      "source": "src/members-dashboard-page.tsx"
+      "source": "src/members-dashboard-page.tsx",
+      "loadingSource": "src/members-loading.tsx"
     },
     {
       "kind": "page",
       "surface": "dashboard",
       "path": "settings/[organizationId]",
-      "source": "src/settings-dashboard-page.tsx"
+      "source": "src/settings-dashboard-page.tsx",
+      "loadingSource": "src/settings-loading.tsx"
     },
     {
       "kind": "api",
@@ -43,7 +45,8 @@
       "kind": "page",
       "surface": "dashboard",
       "path": "invitations/[organizationId]",
-      "source": "src/invitations-dashboard-page.tsx"
+      "source": "src/invitations-dashboard-page.tsx",
+      "loadingSource": "src/invitations-loading.tsx"
     },
     {
       "kind": "page",

@@ -14,8 +14,9 @@ it('labels and prepopulates the editable name of the active organization', () =>
       organization={{ role: 'owner', id: 'org', name: 'Estudio Arco', slug: 'estudio-arco' }}
     />,
   );
-  expect(html).toContain('Cambiar nombre de la organización');
   expect(html).toContain('Nombre de la organización');
   expect(html).toContain('value="Estudio Arco"');
-  expect(html).toContain('Guardar nombre');
+  expect(html).toContain('data-slot="input-group"');
+  expect(html).toContain('disabled="">Guardar cambios</button>');
+  expect(html).not.toContain('Descartar');
 });
