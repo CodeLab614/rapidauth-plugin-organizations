@@ -6,7 +6,7 @@ import { auth, getSession } from '@/lib/auth';
 import { PROJECT_LOCALE } from '@/lib/i18n/project-locale';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { reportError } from '@/lib/report-error';
-import { lockMember } from '../members/lock-member';
+import { lockMember, lockMembers } from '../members/lock-member';
 import { memberCapabilities } from '../members/policy';
 import { memberCommand } from '../members/schema';
 import type { MemberResult } from '../members/types';
@@ -73,29 +73,43 @@ export async function manageOrganizationMemberAction(input: unknown): Promise<Me
         if (!actor) {
           throw new MemberError('forbidden');
         }
-        const target = await lockMember(
-          tx,
-          organizationId,
-          command.kind === 'leave' ? { userId: session.user.id } : { memberId: command.memberId },
-        );
-        if (!target) {
-          throw new MemberError('unavailable');
-        }
-        if (command.kind === 'leave') {
-          if (
-            actor === 'owner' &&
-            (await tx.organizationMember.count({
-              where: { organizationId, role: 'owner', suspendedAt: null, id: { not: target.id } },
-            })) === 0
-          ) {
-            throw new MemberError('lastOwner');
+        let targets;
+        if ('memberIds' in command) {
+          targets = await lockMembers(tx, organizationId, command.memberIds);
+          if (targets.length !== command.memberIds.length) {
+            throw new MemberError('unavailable');
           }
         } else {
-          const capabilities = memberCapabilities(actor, target, target.userId === session.user.id);
-          if (!capabilities[command.kind]) {
+          const target = await lockMember(
+            tx,
+            organizationId,
+            command.kind === 'leave' ? { userId: session.user.id } : { memberId: command.memberId },
+          );
+          if (!target) {
+            throw new MemberError('unavailable');
+          }
+          targets = [target];
+        }
+        for (const target of targets) {
+          if (command.kind === 'leave') {
+            if (
+              actor === 'owner' &&
+              (await tx.organizationMember.count({
+                where: { organizationId, role: 'owner', suspendedAt: null, id: { not: target.id } },
+              })) === 0
+            ) {
+              throw new MemberError('lastOwner');
+            }
+          } else if (
+            !memberCapabilities(actor, target, target.userId === session.user.id)[command.kind]
+          ) {
             throw new MemberError('forbidden');
           }
-          if (command.kind === 'changeRole' && command.role === target.role) {
+        }
+        if (command.kind === 'changeRole') {
+          const { role } = command;
+          targets = targets.filter((target) => target.role !== role);
+          if (targets.length === 0) {
             throw new MemberError('unchanged');
           }
         }
@@ -104,48 +118,50 @@ export async function manageOrganizationMemberAction(input: unknown): Promise<Me
         await tx.$queryRaw`SELECT
           set_config('rapidauth.organization_actor', ${session.user.id}, true) AS actor,
           set_config('rapidauth.organization_operation', ${command.kind}, true) AS operation`;
-        return { tx, target, account };
+        return { tx, targets, account };
       },
-      async ({ tx, target, account }) => {
-        const where = { id: target.id, organizationId };
-        switch (command.kind) {
-          case 'changeRole':
-            await auth.api.updateMemberRole({
-              headers: authHeaders,
-              body: { organizationId, memberId: target.id, role: command.role },
-            });
-            break;
-          case 'remove':
-            await auth.api.removeMember({
-              headers: authHeaders,
-              body: { organizationId, memberIdOrEmail: target.id },
-            });
-            break;
-          case 'suspend':
-          case 'restore':
-            await tx.organizationMember.update({
-              where,
-              data: { suspendedAt: command.kind === 'suspend' ? new Date() : null },
-            });
-            break;
-          case 'transfer':
-            await tx.organizationMember.update({ where, data: { role: 'owner' } });
-            await tx.organizationMember.update({
-              where: { organizationId_userId: { organizationId, userId: session.user.id } },
-              data: { role: 'admin' },
-            });
-            break;
-          case 'leave':
-            await tx.organizationMember.delete({ where });
-            if (account.activeOrganizationId === organizationId) {
-              await auth.api.setActiveOrganization({
+      async ({ tx, targets, account }) => {
+        for (const target of targets) {
+          const where = { id: target.id, organizationId };
+          switch (command.kind) {
+            case 'changeRole':
+              await auth.api.updateMemberRole({
                 headers: authHeaders,
-                body: { organizationId: null },
+                body: { organizationId, memberId: target.id, role: command.role },
               });
-            }
-            break;
-          default:
-            throw new MemberError('invalid');
+              break;
+            case 'remove':
+              await auth.api.removeMember({
+                headers: authHeaders,
+                body: { organizationId, memberIdOrEmail: target.id },
+              });
+              break;
+            case 'suspend':
+            case 'restore':
+              await tx.organizationMember.update({
+                where,
+                data: { suspendedAt: command.kind === 'suspend' ? new Date() : null },
+              });
+              break;
+            case 'transfer':
+              await tx.organizationMember.update({ where, data: { role: 'owner' } });
+              await tx.organizationMember.update({
+                where: { organizationId_userId: { organizationId, userId: session.user.id } },
+                data: { role: 'admin' },
+              });
+              break;
+            case 'leave':
+              await tx.organizationMember.delete({ where });
+              if (account.activeOrganizationId === organizationId) {
+                await auth.api.setActiveOrganization({
+                  headers: authHeaders,
+                  body: { organizationId: null },
+                });
+              }
+              break;
+            default:
+              throw new MemberError('invalid');
+          }
         }
       },
     );

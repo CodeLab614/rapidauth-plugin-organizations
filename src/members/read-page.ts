@@ -1,13 +1,9 @@
 import type { z } from 'zod';
-import {
-  decodeKeysetCursor,
-  keysetAfterWhere,
-  keysetFingerprint,
-  keysetNextCursor,
-} from '@/helpers/lists/cursor';
+import { decodeKeysetCursor, keysetFingerprint, keysetNextCursor } from '@/helpers/lists/cursor';
 import { prisma } from '@/lib/prisma';
+import { dateCursorWhere } from '../lists/date-cursor-where';
 import { workspaceRoleSchema } from '../workspaces/schemas';
-import type { membersListing, MembersPage } from './list-query';
+import { membersListing, membersQuery, type MembersPage } from './list-query';
 
 // The same schema validates the page's first slice and API cursors.
 type MemberListInput = z.output<typeof membersListing.querySchema>;
@@ -18,18 +14,28 @@ export async function readMembersPage(
   organizationId: string,
   input: MemberListInput,
 ): Promise<MembersPage> {
-  const { cursor, limit } = input;
+  const { cursor, limit, q, role: roles, status, sort } = input;
+  const direction = (sort || membersQuery.sort) === 'joined:desc' ? 'desc' : 'asc';
+  const [selectedStatus] = status ?? [];
+  let suspensionFilter;
+  if (status?.length === 1) {
+    suspensionFilter = selectedStatus === 'active' ? null : { not: null };
+  }
   const fingerprint = keysetFingerprint([
     'organizations.members',
     userId,
     organizationId,
-    'createdAt:desc,id:desc',
+    direction,
+    q ?? '',
+    [...(roles ?? [])].sort(),
+    [...(status ?? [])].sort(),
   ]);
   const position = cursor ? decodeKeysetCursor(cursor, fingerprint, ['date', 'string']) : null;
   const rows = await prisma.organizationMember.findMany({
     where: {
       organizationId,
-      role: { in: workspaceRoleSchema.options },
+      role: { in: roles ?? workspaceRoleSchema.options },
+      suspendedAt: suspensionFilter,
       organization: {
         members: {
           some: {
@@ -40,9 +46,18 @@ export async function readMembersPage(
           },
         },
       },
-      ...keysetAfterWhere(position),
+      AND: q
+        ? [
+            {
+              OR: membersListing.options.search?.fields.map((field) => ({
+                user: { [field]: { contains: q, mode: 'insensitive' as const } },
+              })),
+            },
+          ]
+        : undefined,
+      ...dateCursorWhere(position, direction),
     },
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    orderBy: [{ createdAt: direction }, { id: direction }],
     take: limit + 1,
     select: {
       id: true,
@@ -54,23 +69,26 @@ export async function readMembersPage(
     },
   });
   return {
-    rows: rows.slice(0, limit).flatMap(({ id, userId: memberUserId, role, suspendedAt, user }) => {
-      const parsed = workspaceRoleSchema.safeParse(role);
-      if (!parsed.success) {
-        return [];
-      }
-      return [
-        {
-          id,
-          userId: memberUserId,
-          name: user.name,
-          email: user.email,
-          role: parsed.data,
-          suspended: suspendedAt !== null,
-          eligibleOwner: user.status === 'active' && user.emailVerified,
-        },
-      ];
-    }),
+    rows: rows
+      .slice(0, limit)
+      .flatMap(({ id, userId: memberUserId, role, suspendedAt, createdAt, user }) => {
+        const parsed = workspaceRoleSchema.safeParse(role);
+        if (!parsed.success) {
+          return [];
+        }
+        return [
+          {
+            id,
+            userId: memberUserId,
+            name: user.name,
+            email: user.email,
+            role: parsed.data,
+            suspended: suspendedAt !== null,
+            joinedAt: createdAt.toISOString(),
+            eligibleOwner: user.status === 'active' && user.emailVerified,
+          },
+        ];
+      }),
     nextCursor: keysetNextCursor(
       rows,
       limit,

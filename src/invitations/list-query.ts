@@ -6,15 +6,19 @@ import {
   listingQueryDefaults,
   serializeListingQuery,
 } from '@/helpers/lists/listing';
-import type { ListingPage } from '@/helpers/lists/listing';
+import type { ListingPage, ListingQuery } from '@/helpers/lists/listing';
 import { nextCursorParam } from '@/helpers/next-cursor-param';
 import type { InvitationRow } from './types';
 
-// The pending invitation directory has a fixed order and no query controls.
+// The visible status describes whether a pending link is still usable.
+const invitationStatuses = ['pending', 'expired'] as const;
+
+// One list contract defines the controls, GET parameters and initial order.
 export const invitationsListing = defineListing({
-  filters: [],
-  sorts: [],
-  maxSorts: 0,
+  search: { fields: ['email'], minLength: 1, maxLength: 254 },
+  filters: [{ key: 'status', values: invitationStatuses, maxValues: 1 }],
+  sorts: [{ key: 'sent', default: { dir: 'asc', priority: 1 } }],
+  maxSorts: 1,
   page: LISTING_PAGE_LIMITS,
 });
 
@@ -30,16 +34,21 @@ export function invitationsKey(userId: string, organizationId: string) {
 }
 
 /** Requests cursor slices from the authenticated organization-scoped endpoint. */
-export function invitationsQueryOptions(userId: string, organizationId: string) {
+export function invitationsQueryOptions(
+  userId: string,
+  organizationId: string,
+  query: ListingQuery = invitationsQuery,
+) {
+  const serialized = serializeListingQuery(
+    new URLSearchParams(),
+    query,
+    invitationsListing,
+  ).toString();
   return infiniteQueryOptions({
-    queryKey: invitationsKey(userId, organizationId),
+    queryKey: [...invitationsKey(userId, organizationId), serialized],
     initialPageParam: null as string | null,
     queryFn: ({ pageParam, signal }) => {
-      const params = serializeListingQuery(
-        new URLSearchParams(),
-        invitationsQuery,
-        invitationsListing,
-      );
+      const params = new URLSearchParams(serialized);
       if (pageParam) {
         params.set('cursor', pageParam);
       }

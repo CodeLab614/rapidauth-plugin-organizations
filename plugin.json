@@ -3,7 +3,7 @@
   "id": "organizations",
   "version": "0.1.0",
   "coreRange": {
-    "since": "2.11.0",
+    "since": "2.12.0",
     "before": "3.0.0"
   },
   "dependencies": {
@@ -18,13 +18,22 @@
       "kind": "page",
       "surface": "dashboard",
       "path": "",
-      "source": "src/page.tsx"
+      "source": "src/page.tsx",
+      "loadingSource": "src/loading.tsx"
     },
     {
       "kind": "page",
       "surface": "dashboard",
       "path": "members/[organizationId]",
-      "source": "src/members-dashboard-page.tsx"
+      "source": "src/members-dashboard-page.tsx",
+      "loadingSource": "src/members-loading.tsx"
+    },
+    {
+      "kind": "page",
+      "surface": "dashboard",
+      "path": "settings/[organizationId]",
+      "source": "src/settings-dashboard-page.tsx",
+      "loadingSource": "src/settings-loading.tsx"
     },
     {
       "kind": "api",
@@ -36,7 +45,8 @@
       "kind": "page",
       "surface": "dashboard",
       "path": "invitations/[organizationId]",
-      "source": "src/invitations-dashboard-page.tsx"
+      "source": "src/invitations-dashboard-page.tsx",
+      "loadingSource": "src/invitations-loading.tsx"
     },
     {
       "kind": "page",
@@ -57,9 +67,8 @@
       "source": "src/api/memberships.ts"
     },
     {
-      "kind": "navigation",
-      "path": "",
-      "labelKey": "navigation.title"
+      "kind": "dashboardWorkspace",
+      "source": "src/dashboard-workspace.tsx"
     },
     {
       "kind": "messages",

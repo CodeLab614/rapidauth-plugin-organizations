@@ -12,7 +12,10 @@
     "slugDescription": "Usa letras minúsculas, dígitos y guiones, por ejemplo estudio-arco.",
     "submit": "Crear organización",
     "submitting": "Creando organización…",
-    "success": "Organización creada. Tienes el rol de propietario."
+    "success": "Organización creada. Tienes el rol de propietario.",
+    "dialogDescription": "Crea un espacio compartido para tu equipo.",
+    "urlHelp": "Se usa en los enlaces de la organización.",
+    "cancel": "Cancelar"
   },
   "validation": {
     "name": "Escribe un nombre de entre 1 y 80 caracteres.",
@@ -36,10 +39,13 @@
     "empty": "Aún no perteneces a ninguna organización.",
     "rename": "Cambiar nombre de la organización",
     "name": "Nombre de la organización",
-    "save": "Guardar nombre",
+    "save": "Guardar cambios",
     "saving": "Guardando…",
+    "discard": "Descartar",
+    "unsaved": "Tienes cambios sin guardar",
     "selected": "Cambiaste de espacio.",
     "renamed": "Nombre de la organización actualizado.",
+    "left": "Saliste de la organización.",
     "roles": {
       "owner": "Propietario",
       "admin": "Administrador",
@@ -53,19 +59,50 @@
       "invalid": "Revisa los datos del espacio e inténtalo de nuevo.",
       "changeFailed": "No se pudo cambiar de espacio. Inténtalo de nuevo.",
       "renameFailed": "No se pudo cambiar el nombre de la organización. Inténtalo de nuevo."
-    }
+    },
+    "personalSummary": "Tu cuenta",
+    "home": "Inicio",
+    "settings": "Ajustes",
+    "details": "Datos de la organización",
+    "loadingSettings": "Cargando ajustes…",
+    "loadMore": "Cargar más",
+    "retry": "Reintentar",
+    "loading": "Cargando espacios…",
+    "switching": "Cambiando de espacio…",
+    "loadingOverview": "Cargando organización…",
+    "membership": "Tu membresía",
+    "openSettings": "Gestiona tu membresía en esta organización."
+  },
+  "overview": {
+    "activeMembers": "Miembros activos",
+    "pendingInvitations": "Invitaciones pendientes",
+    "suspendedMembers": "Membresías suspendidas",
+    "teamByRole": "Equipo por rol",
+    "activeMemberCaption": "membresías activas",
+    "recentMembers": "Incorporaciones recientes",
+    "openMembers": "Ver miembros",
+    "noRecentMembers": "Aún no hay incorporaciones activas.",
+    "openSettings": "Abrir ajustes"
   },
   "invitations": {
     "title": "Invitaciones",
-    "description": "Invita personas a esta organización y gestiona los enlaces pendientes.",
+    "description": "Consulta el estado y la vigencia de los enlaces enviados.",
     "create": "Invitar a alguien",
+    "dialogDescription": "Enviaremos un enlace para unirse a la organización como miembro.",
+    "search": "Buscar por correo electrónico",
+    "statusLabel": "Estado",
+    "awaiting": "Pendiente",
+    "sentAt": "Enviada",
+    "expiresAt": "Vencimiento",
+    "details": "Detalle de invitación",
+    "loading": "Cargando invitaciones…",
+    "emptyFiltered": "Ninguna invitación coincide con la búsqueda o los filtros.",
     "emailLabel": "Correo electrónico",
     "localeLabel": "Idioma del correo para cuentas nuevas",
     "send": "Enviar invitación",
     "sending": "Enviando…",
     "pending": "Invitaciones pendientes",
     "empty": "No hay invitaciones pendientes.",
-    "expires": "Vence el {date}",
     "expired": "Vencida",
     "resend": "Reenviar invitación",
     "cancel": "Cancelar invitación",
@@ -112,16 +149,29 @@
       "open": "Abrir invitación",
       "expiration": "Esta invitación vence en 7 días.",
       "fallback": "Abre la invitación en tu navegador."
-    },
-    "actions": "Acciones para {email}"
+    }
   },
   "members": {
     "title": "Miembros",
+    "directory": "Directorio",
+    "directoryDescription": "Encuentra personas y gestiona su membresía en este espacio.",
+    "search": "Buscar por nombre o correo",
+    "emptyFiltered": "No hay miembros que coincidan con la búsqueda.",
+    "active": "Activa",
+    "person": "Miembro",
+    "role": "Rol",
+    "status": "Estado",
+    "joinedColumn": "Se incorporó",
+    "loading": "Cargando miembros…",
     "empty": "Esta organización no tiene miembros.",
     "actions": "Acciones para {name}",
     "suspended": "Suspendida",
-    "promote": "Asignar rol de administrador",
-    "demote": "Asignar rol de miembro",
+    "assignRole": {
+      "title": "Asignar rol",
+      "placeholder": "Selecciona un rol",
+      "single": "Elige un nuevo rol para {name}.",
+      "multiple": "Elige un rol para los {count} miembros seleccionados."
+    },
     "suspend": "Suspender acceso",
     "restore": "Restaurar acceso",
     "remove": "Revocar membresía",
@@ -131,6 +181,18 @@
     "lastOwner": "Transfiere la propiedad antes de salir de esta organización.",
     "completed": "Membresía actualizada.",
     "cancel": "Cancelar",
+    "bulk": {
+      "actions": "Acciones",
+      "selectRow": "Seleccionar a {name}",
+      "applying": "Actualizando membresías…",
+      "completed": "Membresías actualizadas.",
+      "limit": "Selecciona hasta {count} miembros por acción.",
+      "confirm": {
+        "suspend": "¿Suspender el acceso a esta organización de los {count} miembros seleccionados?",
+        "restore": "¿Restaurar el acceso a esta organización de los {count} miembros seleccionados?",
+        "remove": "¿Revocar las {count} membresías seleccionadas y retirar su acceso a esta organización?"
+      }
+    },
     "confirms": {
       "suspend": {
         "title": "¿Suspender el acceso de esta persona?",

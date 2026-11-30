@@ -30,15 +30,52 @@ it('scopes the listing query and cursor to the authorized organization and accou
         },
       },
       take: 2,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     }),
   );
   expect(page.rows).toEqual([
-    { id: 'b', email: 'b@example.test', expiresAt: date.toISOString(), expired: true },
+    {
+      id: 'b',
+      email: 'b@example.test',
+      createdAt: date.toISOString(),
+      expiresAt: date.toISOString(),
+      expired: true,
+    },
   ]);
   expect(page.nextCursor).toBeTruthy();
   await expect(
     readInvitationsPage('user', 'other', { limit: 1, cursor: page.nextCursor ?? undefined }),
   ).rejects.toThrow();
+  const cursor = page.nextCursor ?? undefined;
+  await expect(
+    readInvitationsPage('user', 'org', { limit: 1, cursor, q: 'ana' }),
+  ).rejects.toThrow();
+  await expect(
+    readInvitationsPage('user', 'org', { limit: 1, cursor, status: 'expired' }),
+  ).rejects.toThrow();
+  await expect(
+    readInvitationsPage('user', 'org', { limit: 1, cursor, sort: 'sent:desc' }),
+  ).rejects.toThrow();
   expect(findMany).toHaveBeenCalledTimes(1);
+});
+
+it('finds only expired invitations that match the email search and applies the requested sort', async () => {
+  findMany.mockResolvedValue([]);
+  await readInvitationsPage('user', 'org', {
+    limit: 2,
+    status: 'expired',
+    q: 'ana',
+    sort: 'sent:desc',
+  });
+  expect(findMany).toHaveBeenCalledWith(
+    expect.objectContaining({
+      where: expect.objectContaining({
+        email: { contains: 'ana', mode: 'insensitive' },
+        expiresAt: { lte: expect.any(Date) },
+        status: 'pending',
+      }),
+      take: 3,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    }),
+  );
 });

@@ -86,7 +86,7 @@ describe('LeaveOrganizationButton', () => {
       membersKey('viewer', 'org'),
       membershipsQueryKey('viewer'),
     ]);
-    expect(success).toHaveBeenCalledWith(copy.completed);
+    expect(success).toHaveBeenCalledWith(organizationMessages.es.workspace.left);
     expect(replace).toHaveBeenCalledWith('/dashboard/extensions/organizations');
     expect(refresh).toHaveBeenCalledOnce();
   });

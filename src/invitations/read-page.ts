@@ -1,12 +1,8 @@
 import type { z } from 'zod';
-import {
-  decodeKeysetCursor,
-  keysetAfterWhere,
-  keysetFingerprint,
-  keysetNextCursor,
-} from '@/helpers/lists/cursor';
+import { decodeKeysetCursor, keysetFingerprint, keysetNextCursor } from '@/helpers/lists/cursor';
 import { prisma } from '@/lib/prisma';
-import type { invitationsListing, InvitationsPage } from './list-query';
+import { dateCursorWhere } from '../lists/date-cursor-where';
+import { invitationsListing, invitationsQuery, type InvitationsPage } from './list-query';
 
 // The query is validated by the same listing schema at both entry points.
 type InvitationListInput = z.output<typeof invitationsListing.querySchema>;
@@ -17,18 +13,29 @@ export async function readInvitationsPage(
   organizationId: string,
   input: InvitationListInput,
 ): Promise<InvitationsPage> {
-  const { cursor, limit } = input;
+  const { cursor, limit, q, status, sort } = input;
+  const direction = (sort || invitationsQuery.sort) === 'sent:desc' ? 'desc' : 'asc';
+  const [emailField] = invitationsListing.options.search?.fields ?? [];
+  const now = new Date();
+  let expiryFilter;
+  if (status) {
+    expiryFilter = status === 'expired' ? { lte: now } : { gt: now };
+  }
   const fingerprint = keysetFingerprint([
     'organizations.invitations',
     userId,
     organizationId,
-    'createdAt:desc,id:desc',
+    direction,
+    q ?? '',
+    status ?? '',
   ]);
   const position = cursor ? decodeKeysetCursor(cursor, fingerprint, ['date', 'string']) : null;
   const rows = await prisma.organizationInvitation.findMany({
     where: {
       organizationId,
       status: 'pending',
+      [emailField]: q ? { contains: q, mode: 'insensitive' } : undefined,
+      expiresAt: expiryFilter,
       organization: {
         members: {
           some: {
@@ -39,19 +46,19 @@ export async function readInvitationsPage(
           },
         },
       },
-      ...keysetAfterWhere(position),
+      ...dateCursorWhere(position, direction),
     },
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    orderBy: [{ createdAt: direction }, { id: direction }],
     take: limit + 1,
     select: { id: true, createdAt: true, email: true, expiresAt: true },
   });
-  const now = Date.now();
   return {
-    rows: rows.slice(0, limit).map(({ id, email, expiresAt }) => ({
+    rows: rows.slice(0, limit).map(({ id, email, createdAt, expiresAt }) => ({
       id,
       email,
+      createdAt: createdAt.toISOString(),
       expiresAt: expiresAt.toISOString(),
-      expired: expiresAt.getTime() <= now,
+      expired: expiresAt <= now,
     })),
     nextCursor: keysetNextCursor(
       rows,

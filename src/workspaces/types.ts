@@ -19,3 +19,19 @@ export interface WorkspaceSummary {
 export interface WorkspaceChange {
   organizationId: string | null;
 }
+
+// A recent active member shown in the workspace dashboard.
+export interface OrganizationOverviewMember {
+  id: string;
+  name: string;
+  role: WorkspaceSummary['role'];
+  joinedAt: string;
+}
+
+// Counts and a bounded preview for users who manage the active organization.
+export interface OrganizationOverviewData {
+  roles: Record<WorkspaceSummary['role'], number>;
+  pending: number;
+  suspended: number;
+  recentMembers: OrganizationOverviewMember[];
+}

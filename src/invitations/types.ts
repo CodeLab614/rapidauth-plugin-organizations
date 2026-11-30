@@ -15,6 +15,7 @@ export type InvitationResult =
 export interface InvitationRow {
   id: string;
   email: string;
+  createdAt: string;
   expiresAt: string;
   expired: boolean;
 }

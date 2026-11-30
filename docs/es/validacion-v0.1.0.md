@@ -2,8 +2,8 @@
 
 [English](../en/validation-v0.1.0.md)
 
-El manifiesto admite RapidAuth desde `2.11.0` hasta el final de la serie `2.x`.
-Para repetir la validación, usa RapidAuth `2.11.0`, Better Auth `1.7.15` y
+El manifiesto admite RapidAuth desde `2.12.0` hasta el final de la serie `2.x`.
+Para repetir la validación, usa RapidAuth `2.12.0`, Better Auth `1.7.15` y
 una base PostgreSQL de prueba. En un proyecto inicializado con `project:init`, el
 instalador lee `template.version` de `.setup/project.json`. Usa una revisión
 compatible de la plantilla para esa copia.
@@ -27,8 +27,9 @@ bun run typecheck
 ```
 
 Repite la instalación para comprobar que no se duplican rutas,
-registraciones ni migraciones. Revisa el esquema y el panel con los
-servicios propios del entorno de prueba.
+registros ni migraciones. Con los servicios de prueba en ejecución,
+inicia sesión y busca el selector debajo del logo del panel. Comprueba que
+abra el modal de creación y que el inicio muestre un esqueleto mientras carga.
 
 ## Actualización en un origen local
 
@@ -71,7 +72,7 @@ lee el origen y el commit anteriores del registro.
 Después de publicar `v0.1.0`, repite la instalación limpia con el
 catálogo oficial de RapidAuth. Comprueba que el origen de
 `.setup/plugins.lock.json` apunte al repo público y que el commit coincida
-con la etiqueta publicada. Aplica las migraciones y abre **Organizaciones**
-desde el panel de esa copia.
+con la etiqueta publicada. Aplica las migraciones y abre el selector debajo
+del logo del panel de esa copia.
 
 [Guía de recursos](recursos-por-organizacion.md)

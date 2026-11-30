@@ -6,7 +6,6 @@ import MembersDashboardPage from './members-dashboard-page';
 const mocks = vi.hoisted(() => ({
   session: vi.fn(),
   access: vi.fn(),
-  leave: vi.fn(),
   prefetch: vi.fn(),
 }));
 vi.mock('@/lib/auth', () => ({ getSession: mocks.session }));
@@ -14,44 +13,56 @@ vi.mock('@/lib/i18n/server', () => ({ getRequestLocale: async () => 'es' }));
 vi.mock('@/lib/lists/prefetch-list-state', () => ({ prefetchListState: mocks.prefetch }));
 vi.mock('./members/access', () => ({
   readMemberAccess: mocks.access,
-  canLeaveOrganization: mocks.leave,
 }));
 vi.mock('./members/read-page', () => ({ readMembersPage: vi.fn() }));
-vi.mock('./components/leave-organization-button', () => ({
-  LeaveOrganizationButton: () => <button type="button">Leave</button>,
-}));
 vi.mock('./components/organization-members-list', () => ({
   OrganizationMembersList: () => <ul />,
 }));
 
+const searchParams = Promise.resolve({
+  q: ' Ada ',
+  role: 'owner,admin',
+  status: 'active',
+  sort: 'joined:desc',
+});
 const params = Promise.resolve({ organizationId: 'org' });
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.session.mockResolvedValue({ user: { id: 'viewer', name: 'Viewer' } });
 });
 
-it('hides the directory from unrelated viewers and offers only exit to basic members', async () => {
-  const denied = renderToStaticMarkup(await MembersDashboardPage({ params }));
+it('hides the directory from unrelated viewers and redirects basic members to their membership settings', async () => {
+  const denied = renderToStaticMarkup(await MembersDashboardPage({ params, searchParams }));
   expect(denied).toContain('role="alert"');
-  expect(denied).not.toContain('Leave');
+  expect(denied).not.toContain('<ul');
   mocks.access.mockResolvedValue({ id: 'org', name: 'Estudio', role: 'member' });
-  const basic = renderToStaticMarkup(await MembersDashboardPage({ params }));
-  expect(basic).toContain('Leave');
-  expect(basic).not.toContain('<ul');
+  await expect(MembersDashboardPage({ params, searchParams })).rejects.toMatchObject({
+    digest: expect.stringContaining('/dashboard/extensions/organizations/settings/org'),
+  });
   expect(mocks.prefetch).not.toHaveBeenCalled();
 });
 
 it('hydrates the directory under the exact organization and manager key', async () => {
   mocks.access.mockResolvedValue({ id: 'org', name: 'Estudio', role: 'owner' });
-  const page = await MembersDashboardPage({ params });
+  const page = await MembersDashboardPage({ params, searchParams });
   const html = renderToStaticMarkup(
     <QueryClientProvider client={new QueryClient()}>{page}</QueryClientProvider>,
   );
   expect(html).toContain('Estudio');
   expect(html).toContain('<ul');
+  expect(html).toContain('/dashboard/extensions/organizations/invitations/org');
   expect(mocks.prefetch).toHaveBeenCalledWith(
     expect.objectContaining({
-      page: expect.objectContaining({ queryKey: ['organizations', 'members', 'viewer', 'org'] }),
+      query: { q: 'Ada', role: 'owner,admin', status: 'active', sort: 'joined:desc' },
+      page: expect.objectContaining({
+        queryKey: [
+          'organizations',
+          'members',
+          'viewer',
+          'org',
+          'q=Ada&role=owner%2Cadmin&status=active&sort=joined%3Adesc',
+        ],
+      }),
     }),
   );
 });

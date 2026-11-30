@@ -9,10 +9,18 @@ vi.mock('../actions/create-organization', () => ({
 }));
 
 it('renders labeled required fields and identifier guidance', () => {
-  const html = renderToStaticMarkup(<CreateOrganizationForm locale="en" userId="fixture-user" />);
+  const html = renderToStaticMarkup(
+    <CreateOrganizationForm
+      locale="en"
+      userId="fixture-user"
+      onCancel={vi.fn()}
+      onCreated={vi.fn()}
+    />,
+  );
   expect(html).toContain('Organization name');
   expect(html).toContain('Organization identifier');
-  expect(html).toContain('for example arco-studio');
+  expect(html).toContain('Used in links to the organization.');
+  expect(html.match(/data-size="panel"/g)).toHaveLength(2);
   expect(html).toContain('name="name"');
   expect(html).toContain('name="slug"');
   expect(html).toContain('aria-describedby');
