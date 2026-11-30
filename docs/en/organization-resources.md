@@ -1,6 +1,6 @@
 # Associate resources with an organization
 
-[Español](../es/recursos-por-organizacion.md)
+[Español](../es/recursos-por-organizacion.md) · [Organizations guide](organizations-guide.md)
 
 This example stores shared notes. An account can edit notes in an
 organization where it is an owner or administrator and read notes in
@@ -11,11 +11,11 @@ membership in the requested organization.
 
 Add a required `organizationId` to the model that owns the resource and
 include it in the listing index. The example stores a string and validates
-the organization on the server. The application controls the integrity
-of the reference and note retention. In RapidAuth 2.11, the installer applies
-Prisma additions to the base schema. Each plugin's installer governs its
-own generated files. The ID association keeps the Organizations fragment
-available for updates.
+the organization on the server. The application owns the reference
+integrity and note retention. Put the model in your project's Prisma schema
+and apply its migration using the host's development process. Keep the
+Organizations fragment managed by the installer so it remains available
+for plugin updates. [RapidAuth database migrations](https://github.com/CodeLab614/rapidauth/blob/c1391880/docs/en/00-manual-setup.md#database-migrations)
 
 On creation, authenticate the session, lock the requested organization
 and verify the membership and role in the same transaction as the write.
@@ -27,8 +27,8 @@ project if you later enable organization deletion.
 | Current membership in the requested organization | Read | Rename |
 | ------------------------------------------------ | ---- | ------ |
 | Owner or administrator                           | Yes  | Yes    |
-| Member                                           | Yes  |        |
-| Suspended, revoked or absent                     |      |        |
+| Member                                           | Yes  | —      |
+| Suspended, revoked or absent                     | —    | —      |
 
 - **Reads.** Use the requested ID and the signed-in account ID. The query
   checks the current session and membership. For a single resource, add
