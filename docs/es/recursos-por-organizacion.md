@@ -1,6 +1,6 @@
 # Vincular recursos a una organización
 
-[English](../en/organization-resources.md)
+[English](../en/organization-resources.md) · [Guía de Organizaciones](guia-de-organizaciones.md)
 
 Este ejemplo guarda notas compartidas. Una cuenta puede editar las notas
 de una organización donde es propietaria o administradora y leer las de
@@ -11,11 +11,12 @@ organización indicada.
 
 Añade `organizationId` obligatorio al modelo que posee el recurso e
 inclúyelo en el índice de su lista. El ejemplo usa una cadena y valida la
-organización en el servidor. La aplicación controla la integridad de
-esa referencia y la retención de las notas. En RapidAuth 2.11, el instalador aplica las
-adiciones de Prisma al esquema base. Los archivos generados de otros
-plugins quedan bajo el control de su propio instalador. Esta asociación por
-ID permite actualizar Organizaciones sin modificar su fragmento generado.
+organización en el servidor. La aplicación controla la integridad de esa
+referencia y la retención de las notas. Guarda el modelo en el esquema
+Prisma de tu proyecto y aplica su migración con el proceso de desarrollo
+de RapidAuth. Deja el fragmento de Organizaciones bajo el control del
+instalador para que pueda actualizar el plugin.
+[Migraciones de RapidAuth](https://github.com/CodeLab614/rapidauth/blob/c1391880/docs/es/00-manual-setup.md#migraciones-de-la-base-de-datos)
 
 Al crear un recurso, valida la sesión, bloquea la organización y comprueba
 la membresía y el rol en la misma transacción que el alta. Guarda ese ID en
@@ -27,8 +28,8 @@ habilitas la eliminación de organizaciones.
 | Membresía vigente en la organización solicitada | Leer | Renombrar |
 | ----------------------------------------------- | ---- | --------- |
 | Propietario o administrador                     | Sí   | Sí        |
-| Miembro                                         | Sí   |           |
-| Suspendida, revocada o ausente                  |      |           |
+| Miembro                                         | Sí   | —         |
+| Suspendida, revocada o ausente                  | —    | —         |
 
 - **Lecturas.** Usa el ID solicitado y el de la cuenta autenticada. La
   consulta comprueba que la sesión y la membresía sigan vigentes. Si la

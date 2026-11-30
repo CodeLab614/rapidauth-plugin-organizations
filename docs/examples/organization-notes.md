@@ -2,11 +2,13 @@
 
 [English guide](../en/organization-resources.md) · [Guía en español](../es/recursos-por-organizacion.md)
 
-Copy these files to the RapidAuth project with Organizations 0.1.0
-installed. Create and deploy the migration for the notes model and
-regenerate the Prisma client. Map action result codes to your project's
-localized UI messages. The access helpers use the installed Organizations
-source and the server-only RapidAuth authentication flow.
+Copy these files to your RapidAuth project with Organizations `0.1.0`
+installed. Place the notes model in the project's Prisma schema. From
+the project root, create and apply a migration for that model in a
+disposable development database and regenerate Prisma Client. Map the
+action result codes to your project's localized UI messages. The access
+helpers use the installed Organizations source and the server-only
+RapidAuth authentication flow.
 
 ## Seed two local workspaces
 
@@ -33,7 +35,6 @@ form, pass `{ organizationId, noteId, title }` to
 `renameOrganizationNoteAction` and map its result to feedback. Use
 `norte-2` for an allowed rename as owner of Estudio Norte. Pass
 `central-2` with Estudio Norte's ID to check the scope rejection.
-The demo screen is an example consumer of this action.
 
 ## `prisma/organization-note.prisma`
 
